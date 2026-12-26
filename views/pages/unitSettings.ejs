@@ -1,0 +1,75 @@
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="unitSettingsHeading">
+  <div class="mb-4">
+    <a href="<%= unitBase %>/admin" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Dashboard
+    </a>
+    <h1 id="unitSettingsHeading" class="h3 fw-bold mb-1">Unit Portal Settings</h1>
+    <p class="text-secondary small mb-0">Customize branding, ANO spotlight details, and SaaS subscription tier for <code><%= unitBase %></code>.</p>
+  </div>
+
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-info" role="status"><%= message %></div>
+  <% } %>
+
+  <form action="<%= unitBase %>/admin/settings?_method=PUT" method="POST" class="ncc-validated vstack gap-3" novalidate>
+    <div>
+      <label for="name" class="form-label">Unit Name <span aria-hidden="true">*</span></label>
+      <input id="name" name="name" type="text" class="form-control" value="<%= unit.name %>" required>
+    </div>
+
+    <div>
+      <label for="collegeName" class="form-label">College / Institution Name <span aria-hidden="true">*</span></label>
+      <input id="collegeName" name="collegeName" type="text" class="form-control" value="<%= unit.collegeName %>" required>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="wing" class="form-label">Wing</label>
+        <select id="wing" name="wing" class="form-select">
+          <option value="Naval" <%= unit.wing === 'Naval' ? 'selected' : '' %>>Naval</option>
+          <option value="Army" <%= unit.wing === 'Army' ? 'selected' : '' %>>Army</option>
+          <option value="Air" <%= unit.wing === 'Air' ? 'selected' : '' %>>Air</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="plan" class="form-label">Subscription Plan</label>
+        <select id="plan" name="plan" class="form-select">
+          <option value="starter" <%= unit.plan === 'starter' ? 'selected' : '' %>>Starter (Free Limits)</option>
+          <option value="pro" <%= unit.plan === 'pro' ? 'selected' : '' %>>Unit Pro (Unlimited)</option>
+          <option value="enterprise" <%= unit.plan === 'enterprise' ? 'selected' : '' %>>Enterprise</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="motto" class="form-label">Unit Tagline / Motto</label>
+      <input id="motto" name="motto" type="text" class="form-control" value="<%= unit.motto || '' %>">
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-7">
+        <label for="anoName" class="form-label">ANO Name <span aria-hidden="true">*</span></label>
+        <input id="anoName" name="anoName" type="text" class="form-control" value="<%= unit.anoName %>" required>
+      </div>
+      <div class="col-md-5">
+        <label for="anoContact" class="form-label">ANO Contact</label>
+        <input id="anoContact" name="anoContact" type="text" class="form-control" value="<%= unit.anoContact || '' %>">
+      </div>
+    </div>
+
+    <div>
+      <label for="anoPhotoUrl" class="form-label">ANO Photo URL</label>
+      <input id="anoPhotoUrl" name="anoPhotoUrl" type="url" class="form-control" value="<%= unit.anoPhotoUrl || '' %>">
+    </div>
+
+    <div>
+      <label for="anoBio" class="form-label">ANO Biography / Spotlight</label>
+      <textarea id="anoBio" name="anoBio" rows="4" class="form-control"><%= unit.anoBio || '' %></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="<%= unitBase %>/admin" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn ncc-btn-navy px-4">Save Settings</button>
+    </div>
+  </form>
+</section>

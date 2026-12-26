@@ -1,137 +1,108 @@
 <section class="ncc-surface-card ncc-form-card" aria-labelledby="addCadetHeading">
   <div class="mb-4">
-    <a href="/admin" class="btn btn-sm btn-outline-secondary mb-3">
+    <a href="<%= unitBase %>/admin" class="btn btn-sm btn-outline-secondary mb-3">
       <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Dashboard
     </a>
     <h1 id="addCadetHeading" class="h3 fw-bold mb-1">Add New Cadet Listing</h1>
-    <p class="text-secondary small mb-0">Create a new alumni profile for the NCC Cadet Network.</p>
+    <p class="text-secondary small mb-0">Add a cadet or alumni profile to <strong><%= unit.name %></strong>.</p>
   </div>
+
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert"><%= message %></div>
+  <% } %>
 
   <form
     method="POST"
-    action="/admin/add-cadet"
+    action="<%= unitBase %>/admin/add-cadet"
     enctype="multipart/form-data"
     class="ncc-validated vstack gap-3"
     novalidate
   >
-    <div>
-      <label for="name" class="form-label">Full Name <span aria-hidden="true">*</span></label>
-      <input
-        id="name"
-        name="name"
-        type="text"
-        class="form-control"
-        autocomplete="name"
-        placeholder="e.g., Cadet Rahul Sharma"
-        data-error="cadet-name-error"
-        required
-      >
-      <div id="cadet-name-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter the cadet's name.
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label for="name" class="form-label">Full Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" autocomplete="name" data-error="cadet-name-error" required>
+        <div id="cadet-name-error" class="field-error">⚠ Please enter the cadet's name.</div>
+      </div>
+      <div class="col-md-4">
+        <label for="rank" class="form-label">NCC Rank</label>
+        <select id="rank" name="rank" class="form-select">
+          <option value="Cadet">Cadet</option>
+          <option value="LCPL">LCPL</option>
+          <option value="CPL">CPL</option>
+          <option value="SGT">SGT</option>
+          <option value="CUO">CUO</option>
+          <option value="SUO">SUO</option>
+          <option value="Alumni">Alumni</option>
+        </select>
       </div>
     </div>
 
     <div>
       <label for="education" class="form-label">Education <span aria-hidden="true">*</span></label>
-      <input
-        id="education"
-        name="education"
-        type="text"
-        class="form-control"
-        placeholder="e.g., B.Sc. Computer Science"
-        data-error="cadet-education-error"
-        required
-      >
-      <div id="cadet-education-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter education details.
+      <input id="education" name="education" type="text" class="form-control" placeholder="e.g., B.Sc. Computer Science" data-error="cadet-education-error" required>
+      <div id="cadet-education-error" class="field-error">⚠ Please enter education details.</div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="contact" class="form-label">Contact Number <span aria-hidden="true">*</span></label>
+        <input id="contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" class="form-control" data-error="cadet-contact-error" required>
+        <div id="cadet-contact-error" class="field-error">⚠ Please enter a contact number.</div>
+      </div>
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
+        <input id="email" name="email" type="email" autocomplete="email" class="form-control" data-error="cadet-email-error" required>
+        <div id="cadet-email-error" class="field-error">⚠ Please enter a valid email address.</div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="batch" class="form-label">Batch <span aria-hidden="true">*</span></label>
+        <input id="batch" name="batch" type="text" class="form-control" placeholder="e.g., 2022-2025" data-error="cadet-batch-error" required>
+        <div id="cadet-batch-error" class="field-error">⚠ Please enter the batch years.</div>
+      </div>
+      <div class="col-md-6">
+        <label for="certificateStatus" class="form-label">Certificate Held</label>
+        <select id="certificateStatus" name="certificateStatus" class="form-select">
+          <option value="None">None / In Training</option>
+          <option value="A">A Certificate</option>
+          <option value="B">B Certificate</option>
+          <option value="C">C Certificate</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="paradesAttended" class="form-label">Parades Attended</label>
+        <input id="paradesAttended" name="paradesAttended" type="number" min="0" value="0" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <label for="totalParades" class="form-label">Total Parades Held</label>
+        <input id="totalParades" name="totalParades" type="number" min="0" value="0" class="form-control">
       </div>
     </div>
 
     <div>
-      <label for="contact" class="form-label">Contact Number <span aria-hidden="true">*</span></label>
-      <input
-        id="contact"
-        name="contact"
-        type="tel"
-        inputmode="tel"
-        autocomplete="tel"
-        class="form-control"
-        placeholder="Active phone number"
-        data-error="cadet-contact-error"
-        required
-      >
-      <div id="cadet-contact-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter a contact number.
-      </div>
-    </div>
-
-    <div>
-      <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        autocomplete="email"
-        autocorrect="off"
-        autocapitalize="none"
-        spellcheck="false"
-        class="form-control"
-        placeholder="cadet@example.com"
-        data-error="cadet-email-error"
-        required
-      >
-      <div id="cadet-email-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter a valid email address.
-      </div>
-    </div>
-
-    <div>
-      <label for="batch" class="form-label">Batch <span aria-hidden="true">*</span></label>
-      <span id="batch-hint" class="form-hint">Enter starting year and final year (e.g., 2022-2025).</span>
-      <input
-        id="batch"
-        name="batch"
-        type="text"
-        class="form-control"
-        aria-describedby="batch-hint"
-        placeholder="2022-2025"
-        data-error="cadet-batch-error"
-        required
-      >
-      <div id="cadet-batch-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter the batch years.
-      </div>
+      <label for="campsAttended" class="form-label">Camps Attended (comma-separated)</label>
+      <input id="campsAttended" name="campsAttended" type="text" class="form-control" placeholder="e.g., ATC, RDC, Nau Sainik Camp">
     </div>
 
     <div>
       <label for="achievement" class="form-label">Achievement (Optional)</label>
-      <input
-        id="achievement"
-        name="achievement"
-        type="text"
-        class="form-control"
-        placeholder="e.g., RDC Parade, Best Cadet Award"
-      >
+      <input id="achievement" name="achievement" type="text" class="form-control" placeholder="e.g., Best Cadet Award, Indian Navy Selection">
     </div>
 
     <div>
       <label for="img" class="form-label">Cadet Photo <span aria-hidden="true">*</span></label>
-      <input
-        id="img"
-        name="img"
-        type="file"
-        accept="image/*"
-        class="form-control"
-        data-error="cadet-img-error"
-        required
-      >
-      <div id="cadet-img-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please upload a portrait image.
-      </div>
+      <input id="img" name="img" type="file" accept="image/*" class="form-control" data-error="cadet-img-error" required>
+      <div id="cadet-img-error" class="field-error">⚠ Please upload a portrait image.</div>
     </div>
 
     <div class="d-flex justify-content-end gap-2 pt-2">
-      <a href="/cadetListing" class="btn btn-outline-secondary">Cancel</a>
+      <a href="<%= unitBase %>/cadetListing" class="btn btn-outline-secondary">Cancel</a>
       <button type="submit" class="btn ncc-btn-navy px-4">
         <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add Cadet
       </button>

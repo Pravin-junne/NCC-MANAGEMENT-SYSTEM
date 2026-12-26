@@ -1,73 +1,84 @@
 const express = require("express");
+const router = express.Router({ mergeParams: true });
 const { cloudinary, galleryUpload } = require("../galleryCloudinary");
 const Gallery = require("../models/gallery");
-const {isAdmin} = require("../middleware");
-const router = express.Router();
+const { requireUnitAdmin, getPlanLimits } = require("../middleware");
+const { deleteCloudinaryAsset } = require("../utils/cloudinaryHelper");
 
-///
-router.get("/upload", (req, res) => {
-    res.render("pages/gallery_upload"); // Create 'gallery_upload.ejs'
+router.get("/", async (req, res, next) => {
+  try {
+    const images = await Gallery.find({ unitId: req.unit._id }).sort({ uploadedAt: -1 }).lean();
+    res.render("pages/gallery", { images, message: req.flash("message") });
+  } catch (error) {
+    next(error);
+  }
 });
 
-//  Fetch and display gallery images
-router.get("/", async (req, res) => {
-    try {
-        const images = await Gallery.find(); // Fetch images from MongoDB
-        res.render("pages/gallery", { images }); // Pass images to EJS
-    } catch (error) {
-        console.error("Error fetching images:", error);
-        res.status(500).json({ message: "Server Error", error });
-    }
+router.get("/upload", requireUnitAdmin, (req, res) => {
+  res.render("pages/gallery_upload", { message: req.flash("message") });
 });
 
-//  Upload Image (Gallery)
-router.post("/upload", galleryUpload.single("image"), async (req, res) => {
-    try {
-        const { category } = req.body;
-        const file = req.file;
-
-        if (!file) return res.status(400).json({ message: "No file uploaded!" });
-
-        // Upload to Cloudinary (Gallery-Specific Folder)
-        cloudinary.uploader.upload_stream({ folder: "NCC_Gallery" }, async (error, result) => {
-            if (error) return res.status(500).json({ message: "Upload failed!" });
-
-            // Save to MongoDB
-            const newImage = new Gallery({ category, imageUrl: result.secure_url });
-            await newImage.save();
-
-            res.redirect("/gallery") // Redirect to the updated gallery page
-        }).end(file.buffer);
-
-    } catch (error) {
-        res.status(500).json({ message: "Server Error", error });
+router.post("/upload", requireUnitAdmin, galleryUpload.single("image"), async (req, res) => {
+  try {
+    const limits = getPlanLimits(req.unit.plan);
+    const count = await Gallery.countDocuments({ unitId: req.unit._id });
+    if (count >= limits.gallery) {
+      req.flash("message", `Starter plan limit (${limits.gallery} gallery photos) reached.`);
+      return res.redirect(`/u/${req.unit.slug}/gallery/upload`);
     }
+
+    const { category, caption } = req.body;
+    const file = req.file;
+    if (!file) {
+      req.flash("message", "Please select an image file.");
+      return res.redirect(`/u/${req.unit.slug}/gallery/upload`);
+    }
+
+    const folder = `NCC_Units/${req.unit.slug}/Gallery`;
+    cloudinary.uploader
+      .upload_stream({ folder }, async (error, result) => {
+        if (error) {
+          console.error("Gallery upload error:", error);
+          req.flash("message", "Cloudinary upload failed.");
+          return res.redirect(`/u/${req.unit.slug}/gallery/upload`);
+        }
+
+        await Gallery.create({
+          unitId: req.unit._id,
+          category: category || "Cadet Vibes",
+          caption: caption || "",
+          imageUrl: result.secure_url,
+        });
+
+        req.flash("message", "Photo uploaded to gallery.");
+        return res.redirect(`/u/${req.unit.slug}/gallery`);
+      })
+      .end(file.buffer);
+  } catch (error) {
+    console.error("Gallery error:", error);
+    req.flash("message", "Server error uploading photo.");
+    return res.redirect(`/u/${req.unit.slug}/gallery/upload`);
+  }
 });
 
-
-// DELETE Image Route (Only for Admins)
-router.delete("/:id", async (req, res) => {
-    try {
-        const image = await Gallery.findById(req.params.id);
-        if (!image) return res.status(404).json({ success: false, message: "Image not found" });
-
-        // Extract Cloudinary image public ID from URL
-        //const publicId = image.imageUrl.split("/").pop().split(".")[0];
-        const publicId = image.imageUrl.match(/\/v\d+\/(.+?)\./)[1]; // Extract publicId
-
-
-        // Delete image from Cloudinary
-        await cloudinary.uploader.destroy(publicId);
-
-        // Delete image from MongoDB
-        await Gallery.findByIdAndDelete(req.params.id);
-
-        res.redirect("/gallery") // Redirect to the updated gallery page
-        //res.json({ success: true, message: "Image deleted successfully" });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: "Server error" });
+router.delete("/:id", requireUnitAdmin, async (req, res) => {
+  try {
+    const image = await Gallery.findOne({ _id: req.params.id, unitId: req.unit._id });
+    if (!image) {
+      req.flash("message", "Photo not found.");
+      return res.redirect(`/u/${req.unit.slug}/gallery`);
     }
+
+    await deleteCloudinaryAsset(image.imageUrl, "image");
+    await Gallery.deleteOne({ _id: image._id, unitId: req.unit._id });
+
+    req.flash("message", "Photo deleted from gallery.");
+    return res.redirect(`/u/${req.unit.slug}/gallery`);
+  } catch (error) {
+    console.error(error);
+    req.flash("message", "Failed to delete photo.");
+    return res.redirect(`/u/${req.unit.slug}/gallery`);
+  }
 });
 
 module.exports = router;

@@ -2,36 +2,72 @@
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div>
       <span class="page-banner-eyebrow">
-        <i class="fa-solid fa-book-open" aria-hidden="true"></i>NCC e-Library
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i><%= unit.name %>
       </span>
-      <h1 id="docsPageHeading">Battlefield of Knowledge</h1>
+      <h1 id="docsPageHeading">Battlefield of Knowledge — e-Library</h1>
       <p>
-        A dedicated digital learning hub providing essential NCC training notes, manuals, and academic study materials for every cadet.
+        Training notes, B/C Certificate preparation guides, and specialized NCC manuals organized by category.
       </p>
     </div>
-    <% if (currUser) { %>
-      <a href="/studyDocs/upload" class="btn ncc-btn-gold">
+    <% if (isUnitAdmin) { %>
+      <a href="<%= unitBase %>/studyDocs/upload" class="btn ncc-btn-gold">
         <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Document
       </a>
     <% } %>
   </div>
 </section>
 
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<search class="ncc-surface-card p-3 mb-4 ncc-toolbar">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-5">
+      <label for="docSearchInput" class="visually-hidden">Search study documents</label>
+      <input type="search" id="docSearchInput" class="form-control" placeholder="Search study materials by title...">
+    </div>
+    <div class="col-md-7">
+      <div class="gallery-pill-group" role="group" aria-label="Filter documents by category">
+        <button type="button" class="gallery-pill" data-doc-cat="All" aria-pressed="true">All</button>
+        <button type="button" class="gallery-pill" data-doc-cat="Common Subjects" aria-pressed="false">Common</button>
+        <button type="button" class="gallery-pill" data-doc-cat="Naval Specialized" aria-pressed="false">Naval</button>
+        <button type="button" class="gallery-pill" data-doc-cat="B-Cert Prep" aria-pressed="false">B-Cert</button>
+        <button type="button" class="gallery-pill" data-doc-cat="C-Cert Prep" aria-pressed="false">C-Cert</button>
+        <button type="button" class="gallery-pill" data-doc-cat="General" aria-pressed="false">General</button>
+      </div>
+    </div>
+  </div>
+</search>
+
 <% if (documents.length === 0) { %>
   <div class="ncc-surface-card p-5 text-center">
     <i class="fa-solid fa-folder-open fa-2x text-secondary mb-3" aria-hidden="true"></i>
     <h2 class="h5 fw-bold">No Study Documents Available</h2>
-    <p class="text-secondary mb-0">Study materials uploaded by admins will appear here.</p>
+    <p class="text-secondary mb-0">Study materials uploaded by unit admins will appear here.</p>
   </div>
 <% } else { %>
-  <ul class="doc-list">
+  <ul id="docList" class="doc-list">
     <% documents.forEach((doc, index) => { %>
-      <li class="ncc-surface-card doc-card">
+      <li
+        class="ncc-surface-card doc-card"
+        data-category="<%= doc.category || 'General' %>"
+        data-search="<%= `${doc.title} ${doc.description || ''} ${doc.category || ''}`.toLowerCase() %>"
+      >
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div class="d-flex align-items-center gap-3">
             <span class="doc-index-badge"><%= index + 1 %></span>
             <div>
-              <h2 class="h5 fw-bold mb-1"><%= doc.title %></h2>
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                <h2 class="h5 fw-bold mb-0"><%= doc.title %></h2>
+                <span class="badge badge-batch"><%= doc.category || 'General' %></span>
+              </div>
+              <% if (doc.description) { %>
+                <p class="text-secondary small mb-1"><%= doc.description %></p>
+              <% } %>
               <% if (doc.uploadedAt) { %>
                 <p class="text-secondary small mb-0">
                   Uploaded <%= new Date(doc.uploadedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
@@ -55,9 +91,12 @@
               <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Download
             </a>
 
-            <% if (currUser) { %>
+            <% if (isUnitAdmin) { %>
+              <a href="<%= unitBase %>/studyDocs/edit/<%= doc._id %>" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit
+              </a>
               <form
-                action="/studyDocs/documents/<%= doc._id %>?_method=DELETE"
+                action="<%= unitBase %>/studyDocs/<%= doc._id %>?_method=DELETE"
                 method="POST"
                 data-confirm="Delete study document &quot;<%= doc.title %>&quot;?"
                 data-confirm-label="Delete"
@@ -82,3 +121,30 @@
     <% }) %>
   </ul>
 <% } %>
+
+<script>
+  (() => {
+    const searchInput = document.getElementById("docSearchInput");
+    const catBtns = [...document.querySelectorAll("[data-doc-cat]")];
+    const items = [...document.querySelectorAll("#docList li")];
+    let activeCat = "All";
+
+    function filterDocs() {
+      const q = (searchInput?.value || "").trim().toLowerCase();
+      items.forEach((item) => {
+        const matchCat = activeCat === "All" || item.dataset.category === activeCat;
+        const matchQuery = !q || item.dataset.search.includes(q);
+        item.hidden = !(matchCat && matchQuery);
+      });
+    }
+
+    searchInput?.addEventListener("input", filterDocs);
+    catBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.docCat;
+        catBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        filterDocs();
+      });
+    });
+  })();
+</script>

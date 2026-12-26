@@ -1,0 +1,142 @@
+<section class="page-banner" aria-labelledby="attendancePageHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><%= unit.name %>
+      </span>
+      <h1 id="attendancePageHeading">Parade Attendance &amp; Camp Tracker</h1>
+      <p>
+        Track parade attendance against the 75% NCC B &amp; C Certificate eligibility benchmark, plus camps attended and certifications.
+      </p>
+    </div>
+    <% if (isUnitAdmin && !adminView) { %>
+      <a href="<%= unitBase %>/admin/attendance" class="btn ncc-btn-gold">
+        <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>Manage Attendance
+      </a>
+    <% } else if (adminView) { %>
+      <a href="<%= unitBase %>/admin" class="btn btn-outline-light">Back to Dashboard</a>
+    <% } %>
+  </div>
+</section>
+
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<%
+  const batches = [...new Set(cadets.map(c => c.batch).filter(Boolean))].sort();
+%>
+
+<% if (adminView && cadets.length > 0) { %>
+  <section class="ncc-surface-card p-4 mb-4" aria-labelledby="bulkParadeHeading">
+    <h2 id="bulkParadeHeading" class="h5 fw-bold mb-2">Record New Parade Session (Bulk)</h2>
+    <p class="text-secondary small mb-3">
+      Select cadets present today and click <strong>Record Session</strong>. Every cadet in the chosen batch scope increments total parades by 1, and checked cadets increment parades attended by 1.
+    </p>
+    <form action="<%= unitBase %>/admin/attendance/bulk" method="POST">
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-4">
+          <label for="bulkBatchScope" class="form-label fw-semibold">Batch Scope</label>
+          <select id="bulkBatchScope" name="batchScope" class="form-select">
+            <option value="All">All Batches</option>
+            <% batches.forEach((b) => { %>
+              <option value="<%= b %>">Batch <%= b %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-8 text-md-end">
+          <button type="submit" class="btn ncc-btn-navy">
+            <i class="fa-solid fa-check-double me-2" aria-hidden="true"></i>Record Parade Session
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <% cadets.forEach((c) => { %>
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <div class="form-check p-2 border rounded bg-light">
+              <input class="form-check-input ms-0 me-2" type="checkbox" name="presentIds" value="<%= c._id %>" id="present-<%= c._id %>">
+              <label class="form-check-label small fw-semibold" for="present-<%= c._id %>">
+                <%= c.name %> <span class="text-secondary">(<%= c.batch %>)</span>
+              </label>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </form>
+  </section>
+<% } %>
+
+<% if (cadets.length === 0) { %>
+  <div class="ncc-surface-card p-5 text-center">
+    <p class="text-secondary mb-0">No cadets added yet.</p>
+  </div>
+<% } else { %>
+  <div tabindex="0" role="region" aria-labelledby="attendanceTableCaption" class="table-wrapper shadow-sm">
+    <table class="ncc-table">
+      <caption id="attendanceTableCaption" class="visually-hidden">Cadet parade attendance and camp tracker</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cadet</th>
+          <th scope="col">Batch &amp; Rank</th>
+          <th scope="col">Attendance</th>
+          <th scope="col">Eligibility</th>
+          <th scope="col">Certificate</th>
+          <th scope="col">Camps Attended</th>
+          <% if (adminView) { %>
+            <th scope="col">Update</th>
+          <% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% cadets.forEach((c) => {
+             const attended = c.paradesAttended || 0;
+             const total = c.totalParades || 0;
+             const pct = total > 0 ? Math.round((attended / total) * 100) : 0;
+             const eligible = total > 0 && pct >= 75;
+        %>
+          <tr>
+            <th scope="row"><%= c.name %></th>
+            <td data-label="Batch & Rank">
+              <span class="badge badge-batch"><%= c.batch %></span>
+              <span class="badge bg-light text-dark border"><%= c.rank || 'Cadet' %></span>
+            </td>
+            <td data-label="Attendance">
+              <strong><%= pct %>%</strong> (<%= attended %> / <%= total %>)
+            </td>
+            <td data-label="Eligibility">
+              <% if (total === 0) { %>
+                <span class="badge bg-secondary">No Sessions</span>
+              <% } else if (eligible) { %>
+                <span class="badge bg-success">Eligible (&ge; 75%)</span>
+              <% } else { %>
+                <span class="badge bg-danger">Below 75%</span>
+              <% } %>
+            </td>
+            <td data-label="Certificate"><%= c.certificateStatus || 'None' %></td>
+            <td data-label="Camps"><%= (c.campsAttended && c.campsAttended.length) ? c.campsAttended.join(', ') : '—' %></td>
+            <% if (adminView) { %>
+              <td data-label="Update">
+                <form action="<%= unitBase %>/admin/attendance/<%= c._id %>?_method=PUT" method="POST" class="d-flex flex-wrap gap-1 align-items-center">
+                  <input type="number" name="paradesAttended" min="0" value="<%= attended %>" class="form-control form-control-sm" style="inline-size: 64px;" aria-label="Parades attended for <%= c.name %>">
+                  <span>/</span>
+                  <input type="number" name="totalParades" min="0" value="<%= total %>" class="form-control form-control-sm" style="inline-size: 64px;" aria-label="Total parades for <%= c.name %>">
+                  <select name="certificateStatus" class="form-select form-select-sm" style="inline-size: 82px;" aria-label="Certificate for <%= c.name %>">
+                    <% ['None', 'A', 'B', 'C'].forEach((cert) => { %>
+                      <option value="<%= cert %>" <%= (c.certificateStatus || 'None') === cert ? 'selected' : '' %>><%= cert %></option>
+                    <% }) %>
+                  </select>
+                  <input type="text" name="campsAttended" value="<%= (c.campsAttended || []).join(', ') %>" placeholder="Camps" class="form-control form-control-sm" style="inline-size: 120px;" aria-label="Camps for <%= c.name %>">
+                  <button type="submit" class="btn ncc-btn-navy btn-sm">Save</button>
+                </form>
+              </td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

@@ -1,51 +1,63 @@
 <section class="ncc-surface-card ncc-form-card" aria-labelledby="uploadDocHeading">
   <div class="mb-4">
-    <a href="/studyDocs/documents" class="btn btn-sm btn-outline-secondary mb-3">
-      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>View All Study Documents
+    <a href="<%= unitBase %>/studyDocs" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Study Library
     </a>
-    <h1 id="uploadDocHeading" class="h3 fw-bold mb-1">Upload Study Document</h1>
-    <p class="text-secondary small mb-0">Add notes or reference manuals to the NCC e-Library.</p>
+    <h1 id="uploadDocHeading" class="h3 fw-bold mb-1"><%= doc ? 'Edit Study Document' : 'Upload Study Document' %></h1>
+    <p class="text-secondary small mb-0">Organize training notes and exam prep guides for <%= unit.name %>.</p>
   </div>
 
-  <form action="/studyDocs/upload" method="POST" enctype="multipart/form-data" class="ncc-validated vstack gap-3" novalidate>
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert"><%= message %></div>
+  <% } %>
+
+  <form
+    action="<%= doc ? unitBase + '/studyDocs/edit/' + doc._id + '?_method=PUT' : unitBase + '/studyDocs/upload' %>"
+    method="POST"
+    enctype="multipart/form-data"
+    class="ncc-validated vstack gap-3"
+    novalidate
+  >
     <div>
       <label for="title" class="form-label">Document Title <span aria-hidden="true">*</span></label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        class="form-control"
-        placeholder="e.g., Naval Seamanship Handbook"
-        data-error="doc-title-error"
-        required
-      >
-      <div id="doc-title-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter a document title.
-      </div>
+      <input type="text" id="title" name="title" class="form-control" value="<%= doc ? doc.title : '' %>" data-error="doc-title-error" required>
+      <div id="doc-title-error" class="field-error">⚠ Please enter a document title.</div>
     </div>
 
     <div>
-      <label for="file" class="form-label">Select File <span aria-hidden="true">*</span></label>
-      <span id="doc-file-hint" class="form-hint">Supported formats: PDF, DOCX, TXT (PDF recommended for inline preview).</span>
+      <label for="category" class="form-label">Subject / Certificate Category</label>
+      <select id="category" name="category" class="form-select">
+        <% ['Common Subjects', 'Naval Specialized', 'Army Specialized', 'Air Specialized', 'B-Cert Prep', 'C-Cert Prep', 'General'].forEach((cat) => { %>
+          <option value="<%= cat %>" <%= (doc ? doc.category : 'General') === cat ? 'selected' : '' %>><%= cat %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="description" class="form-label">Short Description (Optional)</label>
+      <textarea id="description" name="description" rows="2" class="form-control"><%= doc ? doc.description : '' %></textarea>
+    </div>
+
+    <div>
+      <label for="file" class="form-label"><%= doc ? 'Replace File (Optional)' : 'Select File *' %></label>
+      <span id="doc-file-hint" class="form-hint">Supported formats: PDF, DOCX, TXT, PPTX.</span>
       <input
         type="file"
         id="file"
         name="file"
-        accept=".pdf,.docx,.txt"
+        accept=".pdf,.doc,.docx,.txt,.ppt,.pptx"
         class="form-control"
         aria-describedby="doc-file-hint"
         data-error="doc-file-error"
-        required
+        <%= doc ? '' : 'required' %>
       >
-      <div id="doc-file-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please select a file to upload.
-      </div>
+      <div id="doc-file-error" class="field-error">⚠ Please select a file to upload.</div>
     </div>
 
     <div class="d-flex justify-content-end gap-2 pt-2">
-      <a href="/studyDocs/documents" class="btn btn-outline-secondary">Cancel</a>
+      <a href="<%= unitBase %>/studyDocs" class="btn btn-outline-secondary">Cancel</a>
       <button class="btn ncc-btn-navy px-4" type="submit">
-        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Document
+        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i><%= doc ? 'Save Changes' : 'Upload Document' %>
       </button>
     </div>
   </form>

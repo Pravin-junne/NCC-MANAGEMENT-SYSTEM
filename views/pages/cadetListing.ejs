@@ -2,118 +2,237 @@
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div>
       <span class="page-banner-eyebrow">
-        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>Alumni Directory
+        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i><%= unit.name %>
       </span>
-      <h1 id="cadetPageHeading">NCC Alumni Network</h1>
+      <h1 id="cadetPageHeading">NCC Alumni &amp; Cadet Network</h1>
       <p>
-        Recognizing and connecting ex-cadets who carry forward the values of discipline, leadership, and service across defense, civil services, education, and industry.
+        Recognizing and connecting cadets across every batch who carry forward discipline, leadership, and service.
       </p>
     </div>
-    <% if (currUser) { %>
-      <a href="/admin/add-cadet" class="btn ncc-btn-gold">
-        <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add Cadet
-      </a>
+    <% if (isUnitAdmin) { %>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="<%= unitBase %>/admin/attendance" class="btn btn-outline-light">
+          <i class="fa-solid fa-clipboard-check me-1" aria-hidden="true"></i>Attendance Tracker
+        </a>
+        <a href="<%= unitBase %>/admin/add-cadet" class="btn ncc-btn-gold">
+          <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add Cadet
+        </a>
+      </div>
     <% } %>
   </div>
 </section>
 
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
 <%
-  const batches = [...new Set(cadet.map(c => c.batch).filter(Boolean))].sort();
+  function batchSortKey(val) {
+    const match = String(val || "").match(/\d+/);
+    return match ? parseInt(match[0], 10) : Number.MAX_SAFE_INTEGER;
+  }
+
+  const batchMap = new Map();
+  cadet.forEach((item) => {
+    const key = (item.batch || "Other").trim();
+    if (!batchMap.has(key)) batchMap.set(key, []);
+    batchMap.get(key).push(item);
+  });
+
+  const sortedBatches = [...batchMap.keys()].sort((a, b) => {
+    const diff = batchSortKey(a) - batchSortKey(b);
+    return diff !== 0 ? diff : a.localeCompare(b);
+  });
 %>
 
 <search class="ncc-surface-card p-3 mb-4 ncc-toolbar">
   <div class="row g-3 align-items-end">
-    <div class="col-md-6">
+    <div class="col-lg-4 col-md-6">
       <label for="cadetSearchInput" class="form-label fw-semibold mb-1">Search Cadets</label>
       <input
         type="search"
         id="cadetSearchInput"
         class="form-control"
-        placeholder="Search by name, education, or achievement..."
+        placeholder="Search by name, rank, education, or achievement..."
       >
     </div>
-    <div class="col-md-4">
+
+    <div class="col-lg-3 col-md-6">
       <label for="cadetBatchFilter" class="form-label fw-semibold mb-1">Filter by Batch</label>
       <select id="cadetBatchFilter" class="form-select">
-        <option value="All">All Batches</option>
-        <% batches.forEach(batch => { %>
-          <option value="<%= batch %>"><%= batch %></option>
+        <option value="All">All Batches (<%= sortedBatches.length %>)</option>
+        <% sortedBatches.forEach((batch) => { %>
+          <option value="<%= batch %>"><%= batch %> (<%= batchMap.get(batch).length %>)</option>
         <% }) %>
       </select>
     </div>
-    <div class="col-md-2 text-md-end">
-      <p id="cadetResultCount" class="mb-2 fw-semibold text-secondary">
+
+    <div class="col-lg-3 col-md-6">
+      <span class="form-label fw-semibold d-block mb-1">Layout Option</span>
+      <div class="btn-group w-100 view-toggle-group" role="group" aria-label="Cadet listing layout">
+        <button type="button" class="btn btn-outline-secondary" id="viewGroupedBtn" aria-pressed="true">
+          <i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i>By Batch
+        </button>
+        <button type="button" class="btn btn-outline-secondary" id="viewFlatBtn" aria-pressed="false">
+          <i class="fa-solid fa-grip me-1" aria-hidden="true"></i>All Combined
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-2 col-md-6">
+      <label for="batchOrderSelect" class="form-label fw-semibold mb-1">Batch Order</label>
+      <select id="batchOrderSelect" class="form-select">
+        <option value="asc">1st Batch → Latest</option>
+        <option value="desc">Latest → 1st Batch</option>
+      </select>
+    </div>
+  </div>
+
+  <% if (sortedBatches.length > 1) { %>
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="gallery-pill-group" role="group" aria-label="Quick batch filter">
+        <button type="button" class="gallery-pill" data-batch-pill="All" aria-pressed="true">All Batches</button>
+        <% sortedBatches.forEach((batch) => { %>
+          <button type="button" class="gallery-pill" data-batch-pill="<%= batch %>" aria-pressed="false">
+            Batch <%= batch %>
+          </button>
+        <% }) %>
+      </div>
+      <p id="cadetResultCount" class="mb-0 fw-semibold text-secondary">
         <%= cadet.length %> <%= cadet.length === 1 ? 'cadet' : 'cadets' %>
       </p>
     </div>
-  </div>
+  <% } else { %>
+    <div class="mt-2 text-end">
+      <p id="cadetResultCount" class="mb-0 fw-semibold text-secondary">
+        <%= cadet.length %> <%= cadet.length === 1 ? 'cadet' : 'cadets' %>
+      </p>
+    </div>
+  <% } %>
 </search>
 
 <% if (cadet.length === 0) { %>
   <div class="ncc-surface-card p-5 text-center">
     <i class="fa-solid fa-users-slash fa-2x text-secondary mb-3" aria-hidden="true"></i>
     <h2 class="h5 fw-bold">No Cadets Listed Yet</h2>
-    <p class="text-secondary mb-0">Cadet alumni profiles will appear here once added by an administrator.</p>
+    <p class="text-secondary mb-0">Cadet profiles will appear here once added by a unit administrator.</p>
   </div>
 <% } else { %>
-  <div id="cadetGrid" class="cadet-grid">
-    <% cadet.forEach(function(item) { %>
-      <article
-        class="ncc-surface-card cadet-card"
-        data-search="<%= `${item.name} ${item.education} ${item.batch} ${item.achievement || ''}`.toLowerCase() %>"
-        data-batch="<%= item.batch %>"
-      >
-        <div class="cadet-photo-wrap">
-          <img
-            class="cadet-photo"
-            src="<%= item.img %>"
-            alt="Portrait of cadet <%= item.name %>"
-            loading="lazy"
-          >
-        </div>
-
-        <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
-          <div class="text-center mb-3">
-            <h2 class="h5 fw-bold mb-1"><%= item.name %></h2>
-            <span class="badge badge-batch rounded-pill px-3 py-1">Batch <%= item.batch %></span>
+  <div id="groupedBatchesContainer">
+    <% sortedBatches.forEach((batch, batchIndex) => {
+         const batchCadets = batchMap.get(batch);
+    %>
+      <div class="batch-section" data-batch-section="<%= batch %>" data-batch-order="<%= batchIndex %>">
+        <div class="batch-header">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h2 class="batch-title">Batch <%= batch %></h2>
+            <span class="badge bg-light text-dark border">
+              <i class="fa-solid fa-users me-1 text-primary" aria-hidden="true"></i>
+              <span class="batch-visible-count"><%= batchCadets.length %></span>
+              <%= batchCadets.length === 1 ? 'Cadet' : 'Cadets' %>
+            </span>
           </div>
-
-          <ul class="cadet-meta-list mb-3">
-            <li class="cadet-meta-item">
-              <span class="cadet-meta-label">Education</span>
-              <span class="cadet-meta-value"><%= item.education %></span>
-            </li>
-            <li class="cadet-meta-item">
-              <span class="cadet-meta-label">Contact</span>
-              <span class="cadet-meta-value"><%= item.contact %></span>
-            </li>
-            <li class="cadet-meta-item">
-              <span class="cadet-meta-label">Email</span>
-              <span class="cadet-meta-value"><%= item.email %></span>
-            </li>
-            <% if (item.achievement && item.achievement.trim()) { %>
-              <li class="cadet-meta-item">
-                <span class="cadet-meta-label">Achievement</span>
-                <span class="cadet-meta-value fw-semibold text-primary"><%= item.achievement %></span>
-              </li>
-            <% } %>
-          </ul>
-
-          <% if (currUser) { %>
-            <div class="mt-auto pt-2 text-end">
-              <button
-                type="button"
-                class="btn btn-outline-danger btn-sm delete-cadet-btn"
-                data-cadet-id="<%= item._id %>"
-                data-cadet-name="<%= item.name %>"
-              >
-                <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete Cadet
-              </button>
-            </div>
-          <% } %>
+          <span class="text-secondary small fw-semibold"><%= unit.name %></span>
         </div>
-      </article>
+
+        <div class="cadet-grid" data-batch-grid="<%= batch %>">
+          <% batchCadets.forEach(function(item) {
+               const totalP = item.totalParades || 0;
+               const attP = item.paradesAttended || 0;
+               const attPct = totalP > 0 ? Math.round((attP / totalP) * 100) : null;
+          %>
+            <article
+              class="ncc-surface-card cadet-card"
+              data-search="<%= `${item.name} ${item.rank || ''} ${item.education} ${item.batch} ${item.achievement || ''} ${(item.campsAttended || []).join(' ')}`.toLowerCase() %>"
+              data-batch="<%= (item.batch || 'Other').trim() %>"
+            >
+              <div class="cadet-photo-wrap">
+                <img
+                  class="cadet-photo"
+                  src="<%= item.img %>"
+                  alt="Portrait of cadet <%= item.name %>"
+                  loading="lazy"
+                >
+              </div>
+
+              <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                <div class="text-center mb-3">
+                  <h3 class="h5 fw-bold mb-1"><%= item.name %></h3>
+                  <div class="d-flex justify-content-center flex-wrap gap-1">
+                    <span class="badge badge-batch rounded-pill px-3 py-1">Batch <%= item.batch %></span>
+                    <% if (item.rank && item.rank !== 'Cadet') { %>
+                      <span class="badge bg-warning text-dark rounded-pill px-2 py-1"><%= item.rank %></span>
+                    <% } %>
+                    <% if (item.certificateStatus && item.certificateStatus !== 'None') { %>
+                      <span class="badge bg-success rounded-pill px-2 py-1"><%= item.certificateStatus %>-Cert</span>
+                    <% } %>
+                  </div>
+                </div>
+
+                <ul class="cadet-meta-list mb-3">
+                  <li class="cadet-meta-item">
+                    <span class="cadet-meta-label">Education</span>
+                    <span class="cadet-meta-value"><%= item.education %></span>
+                  </li>
+                  <li class="cadet-meta-item">
+                    <span class="cadet-meta-label">Contact</span>
+                    <span class="cadet-meta-value"><%= item.contact %></span>
+                  </li>
+                  <li class="cadet-meta-item">
+                    <span class="cadet-meta-label">Email</span>
+                    <span class="cadet-meta-value"><%= item.email %></span>
+                  </li>
+                  <% if (attPct !== null) { %>
+                    <li class="cadet-meta-item">
+                      <span class="cadet-meta-label">Attendance</span>
+                      <span class="cadet-meta-value fw-semibold <%= attPct >= 75 ? 'text-success' : 'text-danger' %>">
+                        <%= attPct %>% (<%= attP %>/<%= totalP %>)
+                      </span>
+                    </li>
+                  <% } %>
+                  <% if (item.campsAttended && item.campsAttended.length > 0) { %>
+                    <li class="cadet-meta-item">
+                      <span class="cadet-meta-label">Camps</span>
+                      <span class="cadet-meta-value"><%= item.campsAttended.join(', ') %></span>
+                    </li>
+                  <% } %>
+                  <% if (item.achievement && item.achievement.trim()) { %>
+                    <li class="cadet-meta-item">
+                      <span class="cadet-meta-label">Achievement</span>
+                      <span class="cadet-meta-value fw-semibold text-primary"><%= item.achievement %></span>
+                    </li>
+                  <% } %>
+                </ul>
+
+                <% if (isUnitAdmin) { %>
+                  <div class="mt-auto pt-2 d-flex justify-content-end gap-2">
+                    <a href="<%= unitBase %>/admin/edit-cadet/<%= item._id %>" class="btn btn-outline-primary btn-sm">
+                      <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm delete-cadet-btn"
+                      data-cadet-id="<%= item._id %>"
+                      data-cadet-name="<%= item.name %>"
+                    >
+                      <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete
+                    </button>
+                  </div>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </div>
     <% }); %>
+  </div>
+
+  <div id="flatCadetSection" hidden>
+    <h2 class="visually-hidden">All Cadets</h2>
+    <div id="flatCadetGrid" class="cadet-grid"></div>
   </div>
 
   <div id="cadetEmptyFilter" class="ncc-surface-card p-5 text-center mt-3" hidden>
@@ -125,64 +244,149 @@
 
 <script>
   (() => {
+    const unitBase = "<%= unitBase %>";
     const searchInput = document.getElementById("cadetSearchInput");
     const batchSelect = document.getElementById("cadetBatchFilter");
-    const cards = [...document.querySelectorAll("#cadetGrid .cadet-card")];
+    const batchOrderSelect = document.getElementById("batchOrderSelect");
+    const batchPills = [...document.querySelectorAll("[data-batch-pill]")];
+    const viewGroupedBtn = document.getElementById("viewGroupedBtn");
+    const viewFlatBtn = document.getElementById("viewFlatBtn");
+
+    const groupedContainer = document.getElementById("groupedBatchesContainer");
+    const flatSection = document.getElementById("flatCadetSection");
+    const flatGrid = document.getElementById("flatCadetGrid");
+    const sections = [...document.querySelectorAll("[data-batch-section]")];
+    const cards = [...document.querySelectorAll(".cadet-card")];
     const countEl = document.getElementById("cadetResultCount");
     const emptyEl = document.getElementById("cadetEmptyFilter");
+
+    let viewMode = "grouped";
+    const homeGridByCard = new WeakMap();
+    cards.forEach((card) => homeGridByCard.set(card, card.parentElement));
+
+    function syncBatchSelection(selectedBatch) {
+      if (batchSelect && batchSelect.value !== selectedBatch) {
+        batchSelect.value = selectedBatch;
+      }
+      batchPills.forEach((pill) => {
+        pill.setAttribute("aria-pressed", String(pill.dataset.batchPill === selectedBatch));
+      });
+      const url = new URL(window.location.href);
+      if (selectedBatch === "All") url.searchParams.delete("batch");
+      else url.searchParams.set("batch", selectedBatch);
+      window.history.replaceState({}, "", url);
+    }
+
+    function applyOrder() {
+      if (!groupedContainer) return;
+      const order = batchOrderSelect?.value || "asc";
+      const ordered = [...sections].sort((a, b) => {
+        const idxA = Number(a.dataset.batchOrder);
+        const idxB = Number(b.dataset.batchOrder);
+        return order === "asc" ? idxA - idxB : idxB - idxA;
+      });
+      ordered.forEach((sec) => groupedContainer.appendChild(sec));
+
+      if (viewMode === "flat" && flatGrid) {
+        ordered.forEach((sec) => {
+          cards.forEach((card) => {
+            if (card.dataset.batch === sec.dataset.batchSection) {
+              flatGrid.appendChild(card);
+            }
+          });
+        });
+      }
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const isGrouped = mode === "grouped";
+      viewGroupedBtn?.setAttribute("aria-pressed", String(isGrouped));
+      viewFlatBtn?.setAttribute("aria-pressed", String(!isGrouped));
+
+      if (groupedContainer) groupedContainer.hidden = !isGrouped;
+      if (flatSection) flatSection.hidden = isGrouped;
+
+      if (isGrouped) {
+        cards.forEach((card) => {
+          const home = homeGridByCard.get(card);
+          if (home && card.parentElement !== home) home.appendChild(card);
+        });
+      }
+      applyOrder();
+      filterCadets();
+    }
 
     function filterCadets() {
       const query = (searchInput?.value || "").trim().toLowerCase();
       const batch = batchSelect?.value || "All";
-      let visible = 0;
+      let totalVisible = 0;
 
       cards.forEach((card) => {
         const matchesQuery = !query || card.dataset.search.includes(query);
         const matchesBatch = batch === "All" || card.dataset.batch === batch;
         const show = matchesQuery && matchesBatch;
         card.hidden = !show;
-        if (show) visible += 1;
+        if (show) totalVisible += 1;
       });
 
-      if (countEl) {
-        countEl.textContent = `${visible} ${visible === 1 ? "cadet" : "cadets"}`;
-      }
-      if (emptyEl) {
-        emptyEl.hidden = visible > 0;
-      }
-      if (window.nccAnnounce) {
-        window.nccAnnounce(`Showing ${visible} ${visible === 1 ? "cadet" : "cadets"}`);
-      }
+      sections.forEach((section) => {
+        const secCards = cards.filter((c) => c.dataset.batch === section.dataset.batchSection);
+        const visibleInSec = secCards.filter((c) => !c.hidden).length;
+        section.hidden = visibleInSec === 0;
+        const countBadge = section.querySelector(".batch-visible-count");
+        if (countBadge) countBadge.textContent = String(visibleInSec);
+      });
+
+      if (countEl) countEl.textContent = `${totalVisible} ${totalVisible === 1 ? "cadet" : "cadets"}`;
+      if (emptyEl) emptyEl.hidden = totalVisible > 0;
+      if (window.nccAnnounce) window.nccAnnounce(`Showing ${totalVisible} ${totalVisible === 1 ? "cadet" : "cadets"}`);
     }
 
     searchInput?.addEventListener("input", filterCadets);
-    batchSelect?.addEventListener("change", filterCadets);
+    batchSelect?.addEventListener("change", () => {
+      syncBatchSelection(batchSelect.value);
+      filterCadets();
+    });
+    batchPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        syncBatchSelection(pill.dataset.batchPill);
+        filterCadets();
+      });
+    });
+    batchOrderSelect?.addEventListener("change", applyOrder);
+    viewGroupedBtn?.addEventListener("click", () => setViewMode("grouped"));
+    viewFlatBtn?.addEventListener("click", () => setViewMode("flat"));
 
-    document.addEventListener("click", (event) => {
+    document.addEventListener("click", async (event) => {
       const btn = event.target.closest(".delete-cadet-btn");
       if (!btn) return;
-      deleteCadet(btn.dataset.cadetId, btn.dataset.cadetName);
-    });
-  })();
+      const cadetId = btn.dataset.cadetId;
+      const cadetName = btn.dataset.cadetName;
+      const ok = await window.nccConfirm(`Delete cadet profile for "${cadetName}"?`, "Delete Cadet");
+      if (!ok) return;
 
-  async function deleteCadet(cadetId, cadetName) {
-    const ok = await window.nccConfirm(`Delete cadet profile for "${cadetName}"?`, "Delete Cadet");
-    if (!ok) return;
-
-    try {
-      const response = await fetch(`/admin/delete-cadet/${cadetId}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" }
-      });
-      const result = await response.json();
-      if (result.success) {
-        window.location.reload();
-      } else {
-        alert(result.message || "Failed to delete cadet.");
+      try {
+        const response = await fetch(`${unitBase}/admin/delete-cadet/${cadetId}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" }
+        });
+        const result = await response.json();
+        if (result.success) {
+          window.location.reload();
+        } else {
+          alert(result.message || "Failed to delete cadet.");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        alert("An error occurred while deleting.");
       }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("An error occurred while deleting.");
+    });
+
+    const initialBatch = new URLSearchParams(window.location.search).get("batch");
+    if (initialBatch && batchSelect && [...batchSelect.options].some((o) => o.value === initialBatch)) {
+      syncBatchSelection(initialBatch);
     }
-  }
+    filterCadets();
+  })();
 </script>

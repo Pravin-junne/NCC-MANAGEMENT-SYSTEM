@@ -1,82 +1,120 @@
 const express = require("express");
-const router = express.Router();
 const multer = require("multer");
-const { storage, cloudinary } = require("../cloudConfig.js"); // Cloudinary config
-const { isAdmin } = require("../middleware"); // Middleware for admin access
-const eventReport = require("../models/eventsReport.js"); // Model for event doc
-const eventsReportD = require("../models/eventsReport.js");
-
-
-
-//  Route to render the upload form (Only Admins can access)
-router.get("/upload", (req, res) => {
-    res.render("pages/uploadEventDoc"); // Make sure this file exists inside "views/pages/"
-});
+const router = express.Router({ mergeParams: true });
+const { storage } = require("../cloudConfig");
+const { requireUnitAdmin, getPlanLimits } = require("../middleware");
+const EventReport = require("../models/eventsReport");
+const { deleteCloudinaryAsset } = require("../utils/cloudinaryHelper");
 
 const upload = multer({ storage });
 
-//  Route to upload a event reports (Admin Only)
-router.post("/upload",  upload.single("file"), async (req, res) => {
-    try {
-        const { title } = req.body;
-        if (!req.file || !title) {
-            return res.status(400).send("Missing file or title");
-        }
-
-        const newReport = new eventReport({
-            title,
-            fileUrl: req.file.path || req.file.secure_url, // Ensure correct URL Cloudinary URL
-            uploadedAt: new Date(),
-        });
-
-        await newReport.save();
-        res.redirect('/event/eventReport');  // Redirect back to documents page
-    } catch (error) {
-        console.error("Error uploading document:", error);
-        res.status(500).send("Server Error");
-    }
+router.get("/", async (req, res, next) => {
+  try {
+    const eventReport = await EventReport.find({ unitId: req.unit._id })
+      .sort({ eventDate: -1, uploadedAt: -1 })
+      .lean();
+    res.render("pages/eventsReport", { eventReport, message: req.flash("message") });
+  } catch (error) {
+    next(error);
+  }
 });
 
-//  Route to get all study documents (Accessible to all)
-router.get("/eventReport", async (req, res) => {
-    try {
-        const eventReport = await eventsReportD.find();
-        res.render("pages/eventsReport", { eventReport });
-    } catch (error) {
-        console.error("Error fetching documents:", error);
-        res.status(500).send("Server Error");
-    }
+router.get("/upload", requireUnitAdmin, (req, res) => {
+  res.render("pages/uploadEventDoc", { report: null, message: req.flash("message") });
 });
 
-//  Route to delete a document (Admin Only)
-router.delete("/eventReport/:id", isAdmin, async (req, res) => {
-    try {
-        const doc = await eventsReportD.findById(req.params.id);
-        if (!doc) {
-            return res.status(404).send("Document not found");
-        }
-
-        // Extract publicId correctly
-        const urlParts = doc.fileUrl.split("/");
-        const publicIdWithExt = urlParts[urlParts.length - 1]; // Get last part
-        const publicId = publicIdWithExt.split(".")[0]; // Remove file extension
-
-        
-
-
-        // Delete from Cloudinary
-        await cloudinary.uploader.destroy(`NCC_Documents/${publicId}`, { resource_type: "raw" });
-
-       // await cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
-
-        // Delete from MongoDB
-        await eventsReportD.findByIdAndDelete(req.params.id);
-
-        res.redirect('/event/eventReport');  // Redirect back to documents page
-    } catch (error) {
-        console.error("Error deleting document:", error);
-        res.status(500).send("Server Error");
+router.post("/upload", requireUnitAdmin, upload.single("file"), async (req, res) => {
+  try {
+    const limits = getPlanLimits(req.unit.plan);
+    const count = await EventReport.countDocuments({ unitId: req.unit._id });
+    if (count >= limits.reports) {
+      req.flash("message", `Starter plan limit (${limits.reports} event reports) reached.`);
+      return res.redirect(`/u/${req.unit.slug}/events/upload`);
     }
+
+    const { title, eventDate, summary } = req.body;
+    if (!req.file || !title) {
+      req.flash("message", "Title and report file are required.");
+      return res.redirect(`/u/${req.unit.slug}/events/upload`);
+    }
+
+    await EventReport.create({
+      unitId: req.unit._id,
+      title,
+      eventDate: eventDate ? new Date(eventDate) : undefined,
+      summary: summary || "",
+      fileUrl: req.file.path || req.file.secure_url,
+      uploadedAt: new Date(),
+    });
+
+    req.flash("message", `Published report "${title}".`);
+    return res.redirect(`/u/${req.unit.slug}/events`);
+  } catch (error) {
+    console.error("Error uploading event report:", error);
+    req.flash("message", "Failed to upload event report.");
+    return res.redirect(`/u/${req.unit.slug}/events/upload`);
+  }
+});
+
+router.get("/edit/:id", requireUnitAdmin, async (req, res, next) => {
+  try {
+    const report = await EventReport.findOne({ _id: req.params.id, unitId: req.unit._id }).lean();
+    if (!report) {
+      return res.status(404).render("pages/notFound", {
+        title: "Report Not Found",
+        message: "Event report not found.",
+      });
+    }
+    res.render("pages/uploadEventDoc", { report, message: req.flash("message") });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/edit/:id", requireUnitAdmin, upload.single("file"), async (req, res) => {
+  try {
+    const report = await EventReport.findOne({ _id: req.params.id, unitId: req.unit._id });
+    if (!report) {
+      req.flash("message", "Event report not found.");
+      return res.redirect(`/u/${req.unit.slug}/events`);
+    }
+
+    report.title = req.body.title || report.title;
+    report.eventDate = req.body.eventDate ? new Date(req.body.eventDate) : report.eventDate;
+    report.summary = req.body.summary || "";
+    if (req.file) {
+      await deleteCloudinaryAsset(report.fileUrl, "raw");
+      report.fileUrl = req.file.path || req.file.secure_url;
+    }
+
+    await report.save();
+    req.flash("message", `Updated report "${report.title}".`);
+    return res.redirect(`/u/${req.unit.slug}/events`);
+  } catch (error) {
+    console.error("Error updating report:", error);
+    req.flash("message", "Could not update event report.");
+    return res.redirect(`/u/${req.unit.slug}/events`);
+  }
+});
+
+router.delete("/:id", requireUnitAdmin, async (req, res) => {
+  try {
+    const doc = await EventReport.findOne({ _id: req.params.id, unitId: req.unit._id });
+    if (!doc) {
+      req.flash("message", "Event report not found.");
+      return res.redirect(`/u/${req.unit.slug}/events`);
+    }
+
+    await deleteCloudinaryAsset(doc.fileUrl, "raw");
+    await EventReport.deleteOne({ _id: doc._id, unitId: req.unit._id });
+
+    req.flash("message", "Event report deleted.");
+    return res.redirect(`/u/${req.unit.slug}/events`);
+  } catch (error) {
+    console.error("Error deleting document:", error);
+    req.flash("message", "Failed to delete event report.");
+    return res.redirect(`/u/${req.unit.slug}/events`);
+  }
 });
 
 module.exports = router;

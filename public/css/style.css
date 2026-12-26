@@ -354,7 +354,44 @@ body.app-shell {
   display: block;
 }
 
-/* Cadet Grid */
+/* Cadet Grid & Batch Sections */
+.batch-section + .batch-section {
+  margin-block-start: 2rem;
+}
+
+.batch-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  margin-block-end: 1.15rem;
+  background: var(--ncc-surface);
+  border: 1px solid var(--ncc-border);
+  border-inline-start: 5px solid var(--ncc-gold);
+  border-radius: 0.75rem;
+  box-shadow: var(--ncc-shadow-sm);
+}
+
+.batch-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ncc-navy);
+  margin: 0;
+}
+
+.view-toggle-group .btn {
+  min-block-size: 42px;
+  font-weight: 600;
+}
+
+.view-toggle-group .btn[aria-pressed="true"] {
+  background-color: var(--ncc-navy);
+  color: #ffffff;
+  border-color: var(--ncc-navy);
+}
+
 .cadet-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -643,6 +680,114 @@ body.app-shell {
   color: var(--ncc-gold-bright);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Responsive Tables (@container stacked layout) */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 75dvh);
+  container-type: inline-size;
+  border: 1px solid var(--ncc-border);
+  border-radius: var(--ncc-radius);
+  background: var(--ncc-surface);
+}
+
+.ncc-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.92rem;
+}
+
+.ncc-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--ncc-navy);
+  color: #ffffff;
+}
+
+.ncc-table th,
+.ncc-table td {
+  padding: 0.75rem 0.9rem;
+  border-block-end: 1px solid var(--ncc-border);
+  vertical-align: middle;
+}
+
+.ncc-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--ncc-surface);
+  font-weight: 700;
+}
+
+.ncc-table tbody tr:hover td,
+.ncc-table tbody tr:hover th {
+  background-color: var(--ncc-surface-alt);
+}
+
+@container (width < 680px) {
+  .ncc-table,
+  .ncc-table thead,
+  .ncc-table tbody,
+  .ncc-table tr,
+  .ncc-table th,
+  .ncc-table td {
+    display: block;
+  }
+
+  .ncc-table thead {
+    display: none;
+  }
+
+  .ncc-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--ncc-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--ncc-surface);
+  }
+
+  .ncc-table tbody th {
+    position: static;
+    background: var(--ncc-surface-alt);
+    border-block-end: 1px solid var(--ncc-border);
+  }
+
+  .ncc-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+    color: var(--ncc-muted);
+    display: inline-block;
+    margin-inline-end: 0.4rem;
+  }
+}
+
+/* SaaS Pricing & Notice Badges */
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  border-radius: var(--ncc-radius);
+  border: 1px solid var(--ncc-border);
+  background: var(--ncc-surface);
+  box-shadow: var(--ncc-shadow-sm);
+}
+
+.plan-card-featured {
+  border: 2px solid var(--ncc-gold);
+  box-shadow: var(--ncc-shadow-md);
+}
+
+.notice-card {
+  border-inline-start: 4px solid var(--ncc-navy-soft);
+}
+
+.notice-card-pinned {
+  border-inline-start-color: var(--ncc-gold);
+  background: linear-gradient(to right, rgb(227 178 60 / 0.08), var(--ncc-surface) 35%);
 }
 
 /* Reduced motion & Forced colors */

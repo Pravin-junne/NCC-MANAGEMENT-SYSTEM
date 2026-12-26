@@ -1,10 +1,10 @@
 <section class="ncc-surface-card ncc-form-card ncc-form-card-sm mt-3" aria-labelledby="signupHeading">
   <div class="text-center mb-4">
     <span class="page-banner-eyebrow text-primary">
-      <i class="fa-solid fa-user-shield" aria-hidden="true"></i>Registration
+      <i class="fa-solid fa-user-shield" aria-hidden="true"></i>Invite Registration
     </span>
     <h1 id="signupHeading" class="h3 fw-bold mb-1">Admin Signup</h1>
-    <p class="text-secondary small mb-0">Requires a valid administrator access key.</p>
+    <p class="text-secondary small mb-0">Join an existing NCC unit using your administrator access key.</p>
   </div>
 
   <% if (typeof message !== "undefined" && message && message.length > 0) { %>
@@ -14,86 +14,44 @@
   <% } %>
 
   <form action="/signup" method="post" class="ncc-validated" novalidate>
+    <% if (typeof units !== "undefined" && units.length > 0) { %>
+      <div class="mb-3">
+        <label for="unitSlug" class="form-label">Select Unit</label>
+        <select id="unitSlug" name="unitSlug" class="form-select">
+          <% units.forEach((u) => { %>
+            <option value="<%= u.slug %>"><%= u.name %></option>
+          <% }) %>
+        </select>
+      </div>
+    <% } %>
+
     <div class="mb-3">
       <label for="username" class="form-label">Full Name <span aria-hidden="true">*</span></label>
-      <input
-        name="name"
-        id="username"
-        type="text"
-        class="form-control"
-        autocomplete="name"
-        enterkeyhint="next"
-        data-error="signup-name-error"
-        required
-      >
-      <div id="signup-name-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter your name.
-      </div>
+      <input name="name" id="username" type="text" class="form-control" autocomplete="name" data-error="signup-name-error" required>
+      <div id="signup-name-error" class="field-error">⚠ Please enter your name.</div>
     </div>
 
     <div class="mb-3">
       <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
-      <input
-        name="email"
-        id="email"
-        type="email"
-        class="form-control"
-        autocomplete="email"
-        autocorrect="off"
-        autocapitalize="none"
-        spellcheck="false"
-        enterkeyhint="next"
-        data-error="signup-email-error"
-        required
-      >
-      <div id="signup-email-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Enter a valid email address.
-      </div>
+      <input name="email" id="email" type="email" class="form-control" autocomplete="email" data-error="signup-email-error" required>
+      <div id="signup-email-error" class="field-error">⚠ Enter a valid email address.</div>
     </div>
 
     <div class="mb-3">
       <label for="password" class="form-label">Password <span aria-hidden="true">*</span></label>
       <div class="input-group">
-        <input
-          name="password"
-          id="password"
-          type="password"
-          class="form-control"
-          autocomplete="new-password"
-          enterkeyhint="next"
-          data-error="signup-password-error"
-          required
-        >
-        <button
-          type="button"
-          class="btn btn-outline-secondary"
-          data-toggle-password="password"
-          aria-pressed="false"
-          aria-label="Show password"
-        >
+        <input name="password" id="password" type="password" class="form-control" autocomplete="new-password" data-error="signup-password-error" required>
+        <button type="button" class="btn btn-outline-secondary" data-toggle-password="password" aria-pressed="false" aria-label="Show password">
           <i class="fa-regular fa-eye" aria-hidden="true"></i>
         </button>
       </div>
-      <div id="signup-password-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter a password.
-      </div>
+      <div id="signup-password-error" class="field-error">⚠ Please enter a password.</div>
     </div>
 
     <div class="mb-4">
       <label for="accessKey" class="form-label">Admin Access Key <span aria-hidden="true">*</span></label>
-      <input
-        type="password"
-        name="accessKey"
-        id="accessKey"
-        class="form-control"
-        autocomplete="off"
-        enterkeyhint="done"
-        data-error="signup-key-error"
-        required
-      >
-      <div id="signup-key-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Admin access key is required.
-      </div>
+      <input type="password" name="accessKey" id="accessKey" class="form-control" autocomplete="off" data-error="signup-key-error" required>
+      <div id="signup-key-error" class="field-error">⚠ Admin access key is required.</div>
     </div>
 
     <button type="submit" class="btn ncc-btn-navy w-100 py-2">
@@ -102,6 +60,6 @@
   </form>
 
   <p class="text-center text-secondary small mt-4 mb-0">
-    Already registered? <a href="/login">Login here</a>
+    Starting a new college unit? <a href="/register-unit">Register your NCC unit</a>
   </p>
 </section>

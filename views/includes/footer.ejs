@@ -2,16 +2,24 @@
   <div class="container py-4">
     <div class="row g-4 align-items-center">
       <div class="col-lg-6 text-center text-lg-start">
-        <p class="ncc-footer-title mb-1">
-          <i class="fa-solid fa-anchor me-2 text-warning" aria-hidden="true"></i>
-          3 MAH Naval Unit NCC Pune — DIV-X
-        </p>
-        <p class="ncc-footer-sub mb-1">
-          Bharatiya Jain Sanghatana's Arts, Science &amp; Commerce College, Wagholi, Pune
-        </p>
-        <p class="ncc-footer-sub mb-0">
-          ANO: Sub Lt. Dr. Shivaji M. Sonawane &bull; Contact: 9970592573
-        </p>
+        <% if (unit) { %>
+          <p class="ncc-footer-title mb-1">
+            <i class="fa-solid fa-anchor me-2 text-warning" aria-hidden="true"></i>
+            <%= unit.name %>
+          </p>
+          <p class="ncc-footer-sub mb-1"><%= unit.collegeName %></p>
+          <p class="ncc-footer-sub mb-0">
+            ANO: <%= unit.anoName %><% if (unit.anoContact) { %> &bull; Contact: <%= unit.anoContact %><% } %>
+          </p>
+        <% } else { %>
+          <p class="ncc-footer-title mb-1">
+            <i class="fa-solid fa-anchor me-2 text-warning" aria-hidden="true"></i>
+            NCC UnitOS — Multi-Unit NCC Management Platform
+          </p>
+          <p class="ncc-footer-sub mb-0">
+            Built for Army, Naval &amp; Air Wing NCC units across colleges and battalions.
+          </p>
+        <% } %>
       </div>
 
       <div class="col-lg-6 text-center text-lg-end">
@@ -29,7 +37,8 @@
         </div>
         <div class="ncc-footer-links d-flex justify-content-center justify-content-lg-end gap-3 flex-wrap">
           <a href="/terms">Terms &amp; Conditions</a>
-          <span>&copy; 2025 NCC Management System</span>
+          <a href="/register-unit">Register Your Unit</a>
+          <span>&copy; 2025–2026 NCC Management System</span>
         </div>
       </div>
     </div>

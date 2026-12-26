@@ -1,51 +1,65 @@
 <section class="ncc-surface-card ncc-form-card" aria-labelledby="uploadEventHeading">
   <div class="mb-4">
-    <a href="/event/eventReport" class="btn btn-sm btn-outline-secondary mb-3">
+    <a href="<%= unitBase %>/events" class="btn btn-sm btn-outline-secondary mb-3">
       <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>View All Event Reports
     </a>
-    <h1 id="uploadEventHeading" class="h3 fw-bold mb-1">Upload Event Report</h1>
-    <p class="text-secondary small mb-0">Publish a new event or camp report for Div-X cadets.</p>
+    <h1 id="uploadEventHeading" class="h3 fw-bold mb-1"><%= report ? 'Edit Event Report' : 'Upload Event Report' %></h1>
+    <p class="text-secondary small mb-0">Publish or update an event report for <%= unit.name %>.</p>
   </div>
 
-  <form action="/event/upload" method="POST" enctype="multipart/form-data" class="ncc-validated vstack gap-3" novalidate>
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert"><%= message %></div>
+  <% } %>
+
+  <form
+    action="<%= report ? unitBase + '/events/edit/' + report._id + '?_method=PUT' : unitBase + '/events/upload' %>"
+    method="POST"
+    enctype="multipart/form-data"
+    class="ncc-validated vstack gap-3"
+    novalidate
+  >
     <div>
       <label for="title" class="form-label">Report Title <span aria-hidden="true">*</span></label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        class="form-control"
-        placeholder="e.g., Annual Training Camp Report 2025"
-        data-error="event-title-error"
-        required
-      >
-      <div id="event-title-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please enter a report title.
-      </div>
+      <input type="text" id="title" name="title" class="form-control" value="<%= report ? report.title : '' %>" data-error="event-title-error" required>
+      <div id="event-title-error" class="field-error">⚠ Please enter a report title.</div>
     </div>
 
     <div>
-      <label for="file" class="form-label">Select File <span aria-hidden="true">*</span></label>
-      <span id="event-file-hint" class="form-hint">Supported formats: PDF, DOCX, TXT (PDF recommended for inline preview).</span>
+      <label for="eventDate" class="form-label">Event Date (Optional)</label>
+      <input
+        type="date"
+        id="eventDate"
+        name="eventDate"
+        class="form-control"
+        value="<%= report && report.eventDate ? new Date(report.eventDate).toISOString().split('T')[0] : '' %>"
+      >
+    </div>
+
+    <div>
+      <label for="summary" class="form-label">Short Summary (Optional)</label>
+      <textarea id="summary" name="summary" rows="2" class="form-control"><%= report ? report.summary : '' %></textarea>
+    </div>
+
+    <div>
+      <label for="file" class="form-label"><%= report ? 'Replace Report File (Optional)' : 'Select File *' %></label>
+      <span id="event-file-hint" class="form-hint">Supported formats: PDF, DOCX, TXT, PPTX.</span>
       <input
         type="file"
         id="file"
         name="file"
-        accept=".pdf,.docx,.txt"
+        accept=".pdf,.doc,.docx,.txt,.ppt,.pptx"
         class="form-control"
         aria-describedby="event-file-hint"
         data-error="event-file-error"
-        required
+        <%= report ? '' : 'required' %>
       >
-      <div id="event-file-error" class="field-error">
-        <span role="img" aria-label="Error">⚠</span> Please select a report file to upload.
-      </div>
+      <div id="event-file-error" class="field-error">⚠ Please select a report file to upload.</div>
     </div>
 
     <div class="d-flex justify-content-end gap-2 pt-2">
-      <a href="/event/eventReport" class="btn btn-outline-secondary">Cancel</a>
+      <a href="<%= unitBase %>/events" class="btn btn-outline-secondary">Cancel</a>
       <button class="btn ncc-btn-navy px-4" type="submit">
-        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Report
+        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i><%= report ? 'Save Changes' : 'Upload Report' %>
       </button>
     </div>
   </form>

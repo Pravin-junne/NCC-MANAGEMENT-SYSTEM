@@ -1,16 +1,17 @@
 <%
   const activePath = typeof currentPath === "string" ? currentPath : "/";
+  const base = typeof unitBase === "string" ? unitBase : "/u/bjs-div-x";
 %>
 <header class="site-header sticky-top">
   <nav class="navbar navbar-expand-lg navbar-dark ncc-navbar" aria-label="Primary">
     <div class="container">
-      <a class="navbar-brand ncc-brand" href="/">
+      <a class="navbar-brand ncc-brand" href="<%= unit ? base : '/' %>">
         <span class="ncc-brand-emblem" aria-hidden="true">
           <i class="fa-solid fa-anchor"></i>
         </span>
         <span class="ncc-brand-text">
-          <strong>DIV-X</strong>
-          <small>3 MAH Naval Unit NCC</small>
+          <strong><%= unit ? unit.slug.toUpperCase() : 'NCC UNITOS' %></strong>
+          <small><%= unit ? unit.wing + ' Wing Portal' : 'Multi-Unit NCC SaaS' %></small>
         </span>
       </a>
 
@@ -28,31 +29,52 @@
 
       <div class="collapse navbar-collapse" id="navbarPrimary">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ncc-nav-list">
-          <li class="nav-item">
-            <a class="nav-link <%= activePath === '/' ? 'active' : '' %>" <%- activePath === '/' ? 'aria-current="page"' : '' %> href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link <%= activePath === '/cadetListing' ? 'active' : '' %>" <%- activePath === '/cadetListing' ? 'aria-current="page"' : '' %> href="/cadetListing">Cadet Listing</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link <%= activePath.startsWith('/event') ? 'active' : '' %>" <%- activePath.startsWith('/event') ? 'aria-current="page"' : '' %> href="/event/eventReport">Events Report</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link <%= activePath.startsWith('/gallery') ? 'active' : '' %>" <%- activePath.startsWith('/gallery') ? 'aria-current="page"' : '' %> href="/gallery">Gallery</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link <%= activePath.startsWith('/studyDocs') ? 'active' : '' %>" <%- activePath.startsWith('/studyDocs') ? 'aria-current="page"' : '' %> href="/studyDocs/documents">Study Material</a>
-          </li>
+          <% if (unit) { %>
+            <li class="nav-item">
+              <a class="nav-link" href="/">All Units</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath === base || activePath === base + '/' ? 'active' : '' %>" <%- activePath === base || activePath === base + '/' ? 'aria-current="page"' : '' %> href="<%= base %>">Unit Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/cadetListing') ? 'active' : '' %>" <%- activePath.includes('/cadetListing') ? 'aria-current="page"' : '' %> href="<%= base %>/cadetListing">Cadets</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/notices') ? 'active' : '' %>" <%- activePath.includes('/notices') ? 'aria-current="page"' : '' %> href="<%= base %>/notices">Notices</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/attendance') ? 'active' : '' %>" <%- activePath.includes('/attendance') ? 'aria-current="page"' : '' %> href="<%= base %>/attendance">Attendance</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/studyDocs') ? 'active' : '' %>" <%- activePath.includes('/studyDocs') ? 'aria-current="page"' : '' %> href="<%= base %>/studyDocs">Study Library</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/events') ? 'active' : '' %>" <%- activePath.includes('/events') ? 'aria-current="page"' : '' %> href="<%= base %>/events">Events</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath.includes('/gallery') ? 'active' : '' %>" <%- activePath.includes('/gallery') ? 'aria-current="page"' : '' %> href="<%= base %>/gallery">Gallery</a>
+            </li>
+          <% } else { %>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath === '/' ? 'active' : '' %>" <%- activePath === '/' ? 'aria-current="page"' : '' %> href="/">Platform Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/u/bjs-div-x">DIV-X Portal</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= activePath === '/register-unit' ? 'active' : '' %>" <%- activePath === '/register-unit' ? 'aria-current="page"' : '' %> href="/register-unit">Launch Unit</a>
+            </li>
+          <% } %>
         </ul>
 
         <div class="ncc-nav-actions d-flex align-items-center gap-2 flex-wrap">
           <% if (!currUser) { %>
-            <a class="btn btn-outline-light btn-sm ncc-nav-btn" href="/signup">Signup</a>
+            <a class="btn btn-outline-light btn-sm ncc-nav-btn" href="/register-unit">Register Unit</a>
             <a class="btn ncc-btn-gold btn-sm ncc-nav-btn" href="/login">
               <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Admin Login
             </a>
           <% } else { %>
-            <a class="btn ncc-btn-gold btn-sm ncc-nav-btn <%= activePath.startsWith('/admin') ? 'active' : '' %>" <%- activePath.startsWith('/admin') ? 'aria-current="page"' : '' %> href="/admin">
+            <a class="btn ncc-btn-gold btn-sm ncc-nav-btn" href="<%= unit && isUnitAdmin ? base + '/admin' : '/admin' %>">
               <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Admin Dashboard
             </a>
             <a class="btn btn-outline-light btn-sm ncc-nav-btn" href="/logout">

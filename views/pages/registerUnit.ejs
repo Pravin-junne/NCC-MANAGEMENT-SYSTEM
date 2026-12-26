@@ -1,0 +1,99 @@
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="registerUnitHeading">
+  <div class="mb-4">
+    <a href="/" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Platform Home
+    </a>
+    <h1 id="registerUnitHeading" class="h3 fw-bold mb-1">Launch Your NCC Unit Portal</h1>
+    <p class="text-secondary small mb-0">Set up your college's dedicated portal and unit administrator account.</p>
+  </div>
+
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert">
+      <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i><%= message %>
+    </div>
+  <% } %>
+
+  <form action="/register-unit" method="POST" class="ncc-validated vstack gap-3" novalidate>
+    <h2 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mb-0">1. Unit Details</h2>
+
+    <div>
+      <label for="unitName" class="form-label">Unit Name <span aria-hidden="true">*</span></label>
+      <input id="unitName" name="unitName" type="text" class="form-control" placeholder="e.g., 2 MAH Naval Unit NCC" data-error="ru-unit-error" required>
+      <div id="ru-unit-error" class="field-error">⚠ Please enter your NCC unit name.</div>
+    </div>
+
+    <div>
+      <label for="collegeName" class="form-label">College / Institution Name <span aria-hidden="true">*</span></label>
+      <input id="collegeName" name="collegeName" type="text" class="form-control" placeholder="e.g., Fergusson College, Pune" data-error="ru-college-error" required>
+      <div id="ru-college-error" class="field-error">⚠ Please enter your college name.</div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="slug" class="form-label">Portal URL Slug <span aria-hidden="true">*</span></label>
+        <span id="slug-hint" class="form-hint">Your portal will live at <code>/u/&lt;slug&gt;</code></span>
+        <input id="slug" name="slug" type="text" class="form-control" aria-describedby="slug-hint" placeholder="e.g., fc-naval-ncc" data-error="ru-slug-error" required>
+        <div id="ru-slug-error" class="field-error">⚠ Enter a short lowercase URL slug.</div>
+      </div>
+
+      <div class="col-md-3">
+        <label for="wing" class="form-label">NCC Wing <span aria-hidden="true">*</span></label>
+        <select id="wing" name="wing" class="form-select" required>
+          <option value="Naval">Naval</option>
+          <option value="Army">Army</option>
+          <option value="Air">Air</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="plan" class="form-label">Plan</label>
+        <% const chosenPlan = typeof selectedPlan === 'string' ? selectedPlan : 'pro'; %>
+        <select id="plan" name="plan" class="form-select">
+          <option value="starter" <%= chosenPlan === 'starter' ? 'selected' : '' %>>Starter (Free)</option>
+          <option value="pro" <%= chosenPlan === 'pro' ? 'selected' : '' %>>Unit Pro</option>
+          <option value="enterprise" <%= chosenPlan === 'enterprise' ? 'selected' : '' %>>Enterprise</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-7">
+        <label for="anoName" class="form-label">ANO Name <span aria-hidden="true">*</span></label>
+        <input id="anoName" name="anoName" type="text" class="form-control" placeholder="e.g., Lt. Dr. A. B. Kulkarni" data-error="ru-ano-error" required>
+        <div id="ru-ano-error" class="field-error">⚠ Please enter the ANO name.</div>
+      </div>
+      <div class="col-md-5">
+        <label for="anoContact" class="form-label">ANO Contact</label>
+        <input id="anoContact" name="anoContact" type="tel" class="form-control" placeholder="Phone number">
+      </div>
+    </div>
+
+    <h2 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mt-3 mb-0">2. Unit Administrator Account</h2>
+
+    <div>
+      <label for="adminName" class="form-label">Admin Full Name <span aria-hidden="true">*</span></label>
+      <input id="adminName" name="adminName" type="text" class="form-control" autocomplete="name" data-error="ru-admin-error" required>
+      <div id="ru-admin-error" class="field-error">⚠ Please enter administrator name.</div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="email" class="form-label">Admin Email <span aria-hidden="true">*</span></label>
+        <input id="email" name="email" type="email" class="form-control" autocomplete="email" data-error="ru-email-error" required>
+        <div id="ru-email-error" class="field-error">⚠ Enter a valid email address.</div>
+      </div>
+      <div class="col-md-6">
+        <label for="password" class="form-label">Password <span aria-hidden="true">*</span></label>
+        <input id="password" name="password" type="password" class="form-control" autocomplete="new-password" minlength="6" data-error="ru-pass-error" required>
+        <div id="ru-pass-error" class="field-error">⚠ Password must be at least 6 characters.</div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="/" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn ncc-btn-navy px-4">
+        <i class="fa-solid fa-rocket me-2" aria-hidden="true"></i>Create Unit Portal
+      </button>
+    </div>
+  </form>
+</section>

@@ -2,26 +2,33 @@
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div>
       <span class="page-banner-eyebrow">
-        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Unit Archives
+        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i><%= unit.name %>
       </span>
       <h1 id="eventsPageHeading">Event Reports</h1>
       <p>
-        Read and download detailed reports on camps, parades, social initiatives, and programs organized by Div-X of NCC.
+        Read and download detailed reports on camps, parades, social initiatives, and programs.
       </p>
     </div>
-    <% if (currUser) { %>
-      <a href="/event/upload" class="btn ncc-btn-gold">
+    <% if (isUnitAdmin) { %>
+      <a href="<%= unitBase %>/events/upload" class="btn ncc-btn-gold">
         <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Report
       </a>
     <% } %>
   </div>
 </section>
 
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
 <% if (eventReport.length === 0) { %>
   <div class="ncc-surface-card p-5 text-center">
     <i class="fa-solid fa-file-circle-xmark fa-2x text-secondary mb-3" aria-hidden="true"></i>
     <h2 class="h5 fw-bold">No Event Reports Yet</h2>
-    <p class="text-secondary mb-0">Official event reports uploaded by admins will appear here.</p>
+    <p class="text-secondary mb-0">Official event reports uploaded by unit admins will appear here.</p>
   </div>
 <% } else { %>
   <ul class="doc-list">
@@ -32,11 +39,15 @@
             <span class="doc-index-badge"><%= index + 1 %></span>
             <div>
               <h2 class="h5 fw-bold mb-1"><%= doc.title %></h2>
-              <% if (doc.uploadedAt) { %>
-                <p class="text-secondary small mb-0">
-                  Published <%= new Date(doc.uploadedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
-                </p>
+              <% if (doc.summary) { %>
+                <p class="text-secondary small mb-1"><%= doc.summary %></p>
               <% } %>
+              <p class="text-secondary small mb-0">
+                <% if (doc.eventDate) { %>
+                  Event Date: <%= new Date(doc.eventDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %> &bull;
+                <% } %>
+                Published <%= new Date(doc.uploadedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+              </p>
             </div>
           </div>
 
@@ -55,9 +66,12 @@
               <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Download
             </a>
 
-            <% if (currUser) { %>
+            <% if (isUnitAdmin) { %>
+              <a href="<%= unitBase %>/events/edit/<%= doc._id %>" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit
+              </a>
               <form
-                action="/event/eventReport/<%= doc._id %>?_method=DELETE"
+                action="<%= unitBase %>/events/<%= doc._id %>?_method=DELETE"
                 method="POST"
                 data-confirm="Delete event report &quot;<%= doc.title %>&quot;?"
                 data-confirm-label="Delete"

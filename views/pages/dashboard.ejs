@@ -1,65 +1,98 @@
 <section class="page-banner" aria-labelledby="adminDashboardHeading">
-  <span class="page-banner-eyebrow">
-    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Administration
-  </span>
-  <h1 id="adminDashboardHeading">Admin Dashboard</h1>
-  <p>Manage cadet alumni profiles, study materials, official event reports, and gallery photos from one control center.</p>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i><%= unit.name %>
+      </span>
+      <h1 id="adminDashboardHeading">Unit Admin Dashboard</h1>
+      <p>
+        Plan: <strong class="text-warning text-uppercase"><%= unit.plan %></strong> &bull;
+        Portal: <code><%= unitBase %></code>
+      </p>
+    </div>
+    <a href="<%= unitBase %>/admin/settings" class="btn ncc-btn-gold">
+      <i class="fa-solid fa-sliders me-2" aria-hidden="true"></i>Unit Settings
+    </a>
+  </div>
 </section>
+
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
 
 <div class="quick-grid">
   <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="cadetMgmtHeading">
     <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-users-gear"></i></div>
-    <h2 id="cadetMgmtHeading" class="h5 fw-bold mb-2">Cadet Management</h2>
-    <p class="text-secondary small mb-4">Add new cadet alumni profiles or remove existing entries from the directory.</p>
+    <h2 id="cadetMgmtHeading" class="h5 fw-bold mb-1">Cadet Directory</h2>
+    <p class="text-secondary small mb-2">
+      <strong><%= stats.cadetCount %></strong><% if (Number.isFinite(limits.cadets)) { %> / <%= limits.cadets %><% } %> profiles
+    </p>
+    <p class="text-secondary small mb-4">Add, edit, or delete cadet &amp; alumni profiles across batches.</p>
     <div class="d-flex flex-wrap gap-2 mt-auto">
-      <a href="/admin/add-cadet" class="btn ncc-btn-navy btn-sm">
-        <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Add Cadet
-      </a>
-      <a href="/cadetListing" class="btn btn-outline-danger btn-sm">
-        <i class="fa-solid fa-list me-1" aria-hidden="true"></i>Manage / Delete
-      </a>
+      <a href="<%= unitBase %>/admin/add-cadet" class="btn ncc-btn-navy btn-sm">Add Cadet</a>
+      <a href="<%= unitBase %>/cadetListing" class="btn btn-outline-primary btn-sm">Manage / Edit</a>
+    </div>
+  </section>
+
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="attendanceMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></div>
+    <h2 id="attendanceMgmtHeading" class="h5 fw-bold mb-1">Parade &amp; Camp Tracker</h2>
+    <p class="text-secondary small mb-4">Mark parade attendance in bulk, log camps, and track 75% B/C Cert eligibility.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="<%= unitBase %>/admin/attendance" class="btn ncc-btn-navy btn-sm">Open Tracker</a>
+    </div>
+  </section>
+
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="noticeMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+    <h2 id="noticeMgmtHeading" class="h5 fw-bold mb-1">Notice Board</h2>
+    <p class="text-secondary small mb-2"><strong><%= stats.noticeCount %></strong> active notices</p>
+    <p class="text-secondary small mb-4">Post parade schedules, camp instructions, and pinned exam announcements.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="<%= unitBase %>/notices/new" class="btn ncc-btn-navy btn-sm">Post Notice</a>
+      <a href="<%= unitBase %>/notices" class="btn btn-outline-primary btn-sm">Manage</a>
     </div>
   </section>
 
   <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="notesMgmtHeading">
     <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-book-medical"></i></div>
-    <h2 id="notesMgmtHeading" class="h5 fw-bold mb-2">Study Notes Management</h2>
-    <p class="text-secondary small mb-4">Upload new e-library documents or delete outdated study material.</p>
+    <h2 id="notesMgmtHeading" class="h5 fw-bold mb-1">Study e-Library</h2>
+    <p class="text-secondary small mb-2">
+      <strong><%= stats.docCount %></strong><% if (Number.isFinite(limits.documents)) { %> / <%= limits.documents %><% } %> documents
+    </p>
+    <p class="text-secondary small mb-4">Upload and categorize B-Cert, C-Cert, and specialized wing materials.</p>
     <div class="d-flex flex-wrap gap-2 mt-auto">
-      <a href="/studyDocs/upload" class="btn ncc-btn-navy btn-sm">
-        <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Add Notes
-      </a>
-      <a href="/studyDocs/documents" class="btn btn-outline-danger btn-sm">
-        <i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>Manage / Delete
-      </a>
+      <a href="<%= unitBase %>/studyDocs/upload" class="btn ncc-btn-navy btn-sm">Add Document</a>
+      <a href="<%= unitBase %>/studyDocs" class="btn btn-outline-primary btn-sm">Manage / Edit</a>
     </div>
   </section>
 
   <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="eventMgmtHeading">
     <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-file-circle-plus"></i></div>
-    <h2 id="eventMgmtHeading" class="h5 fw-bold mb-2">Event Report Management</h2>
-    <p class="text-secondary small mb-4">Publish event reports or remove older unit activity reports.</p>
+    <h2 id="eventMgmtHeading" class="h5 fw-bold mb-1">Event Reports</h2>
+    <p class="text-secondary small mb-2">
+      <strong><%= stats.reportCount %></strong><% if (Number.isFinite(limits.reports)) { %> / <%= limits.reports %><% } %> reports
+    </p>
+    <p class="text-secondary small mb-4">Publish, edit, or delete unit camp and event activity reports.</p>
     <div class="d-flex flex-wrap gap-2 mt-auto">
-      <a href="/event/upload" class="btn ncc-btn-navy btn-sm">
-        <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Add Report
-      </a>
-      <a href="/event/eventReport" class="btn btn-outline-danger btn-sm">
-        <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>Manage / Delete
-      </a>
+      <a href="<%= unitBase %>/events/upload" class="btn ncc-btn-navy btn-sm">Add Report</a>
+      <a href="<%= unitBase %>/events" class="btn btn-outline-primary btn-sm">Manage / Edit</a>
     </div>
   </section>
 
   <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="galleryMgmtHeading">
     <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
-    <h2 id="galleryMgmtHeading" class="h5 fw-bold mb-2">Gallery Management</h2>
-    <p class="text-secondary small mb-4">Upload categorized photos or delete images from the gallery.</p>
+    <h2 id="galleryMgmtHeading" class="h5 fw-bold mb-1">Gallery Management</h2>
+    <p class="text-secondary small mb-2">
+      <strong><%= stats.galleryCount %></strong><% if (Number.isFinite(limits.gallery)) { %> / <%= limits.gallery %><% } %> photos
+    </p>
+    <p class="text-secondary small mb-4">Upload categorized photos or remove images from the unit gallery.</p>
     <div class="d-flex flex-wrap gap-2 mt-auto">
-      <a href="/gallery/upload" class="btn ncc-btn-navy btn-sm">
-        <i class="fa-solid fa-cloud-arrow-up me-1" aria-hidden="true"></i>Add Photos
-      </a>
-      <a href="/gallery" class="btn btn-outline-danger btn-sm">
-        <i class="fa-solid fa-photo-film me-1" aria-hidden="true"></i>Manage / Delete
-      </a>
+      <a href="<%= unitBase %>/gallery/upload" class="btn ncc-btn-navy btn-sm">Add Photo</a>
+      <a href="<%= unitBase %>/gallery" class="btn btn-outline-primary btn-sm">Manage</a>
     </div>
   </section>
 </div>

@@ -2,20 +2,27 @@
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div>
       <span class="page-banner-eyebrow">
-        <i class="fa-solid fa-camera-retro" aria-hidden="true"></i>Unit Memories
+        <i class="fa-solid fa-camera-retro" aria-hidden="true"></i><%= unit.name %>
       </span>
       <h1 id="galleryPageHeading">Gallery of Vibes</h1>
       <p>
-        A vibrant collection of memories, discipline, parades, and camaraderie — captured in frames that speak louder than words.
+        Memories, parades, drills, award ceremonies, and camaraderie captured across unit milestones.
       </p>
     </div>
-    <% if (currUser) { %>
-      <a href="/gallery/upload" class="btn ncc-btn-gold">
+    <% if (isUnitAdmin) { %>
+      <a href="<%= unitBase %>/gallery/upload" class="btn ncc-btn-gold">
         <i class="fa-solid fa-cloud-arrow-up me-2" aria-hidden="true"></i>Upload Photo
       </a>
     <% } %>
   </div>
 </section>
+
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
 
 <div class="ncc-surface-card p-3 mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -39,7 +46,7 @@
   <div class="ncc-surface-card p-5 text-center">
     <i class="fa-regular fa-images fa-2x text-secondary mb-3" aria-hidden="true"></i>
     <h2 class="h5 fw-bold">No Photos Uploaded Yet</h2>
-    <p class="text-secondary mb-0">Photos uploaded by admins will appear here.</p>
+    <p class="text-secondary mb-0">Photos uploaded by unit admins will appear here.</p>
   </div>
 <% } else { %>
   <div id="gallery" class="gallery-grid">
@@ -47,13 +54,16 @@
       <article class="ncc-surface-card gallery-card" data-category="<%= image.category %>">
         <img
           src="<%= image.imageUrl %>"
-          alt="<%= image.category %> — NCC gallery photo <%= idx + 1 %>"
+          alt="<%= image.caption || image.category %> — NCC gallery photo <%= idx + 1 %>"
           class="gallery-thumb"
           loading="lazy"
         >
         <div class="p-3 d-flex flex-column flex-grow-1 gap-2">
           <div>
             <span class="badge badge-batch rounded-pill px-2 py-1"><%= image.category %></span>
+            <% if (image.caption) { %>
+              <p class="small text-secondary mt-2 mb-0"><%= image.caption %></p>
+            <% } %>
           </div>
 
           <div class="d-flex flex-wrap gap-2 mt-auto pt-1">
@@ -61,7 +71,7 @@
               type="button"
               class="btn btn-outline-primary btn-sm gallery-preview-btn"
               data-img-src="<%= image.imageUrl %>"
-              data-img-category="<%= image.category %>"
+              data-img-category="<%= image.caption || image.category %>"
             >
               <i class="fa-solid fa-expand me-1" aria-hidden="true"></i>Preview
             </button>
@@ -70,9 +80,9 @@
               <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>Open
             </a>
 
-            <% if (locals.currUser) { %>
+            <% if (isUnitAdmin) { %>
               <form
-                action="/gallery/<%= image._id %>?_method=DELETE"
+                action="<%= unitBase %>/gallery/<%= image._id %>?_method=DELETE"
                 method="POST"
                 data-confirm="Delete this photo from the gallery?"
                 data-confirm-label="Delete"

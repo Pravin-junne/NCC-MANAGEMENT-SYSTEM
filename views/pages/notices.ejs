@@ -1,0 +1,94 @@
+<section class="page-banner" aria-labelledby="noticesHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i><%= unit.name %>
+      </span>
+      <h1 id="noticesHeading">Notice Board &amp; Parade Schedule</h1>
+      <p>Official circulars, parade timings, training camp instructions, and B/C Certificate exam updates.</p>
+    </div>
+    <% if (isUnitAdmin) { %>
+      <a href="<%= unitBase %>/notices/new" class="btn ncc-btn-gold">
+        <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Post Notice
+      </a>
+    <% } %>
+  </div>
+</section>
+
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<div class="ncc-surface-card p-3 mb-4">
+  <div class="gallery-pill-group" role="group" aria-label="Filter notices by category">
+    <button type="button" class="gallery-pill" data-notice-cat="All" aria-pressed="true">All</button>
+    <button type="button" class="gallery-pill" data-notice-cat="Parade" aria-pressed="false">Parade</button>
+    <button type="button" class="gallery-pill" data-notice-cat="Camp" aria-pressed="false">Camp</button>
+    <button type="button" class="gallery-pill" data-notice-cat="Exam" aria-pressed="false">Exam</button>
+    <button type="button" class="gallery-pill" data-notice-cat="Announcement" aria-pressed="false">Announcement</button>
+  </div>
+</div>
+
+<% if (notices.length === 0) { %>
+  <div class="ncc-surface-card p-5 text-center">
+    <i class="fa-regular fa-bell-slash fa-2x text-secondary mb-3" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">No Notices Posted Yet</h2>
+    <p class="text-secondary mb-0">Parade schedules and unit circulars will appear here.</p>
+  </div>
+<% } else { %>
+  <div id="noticesList" class="vstack gap-3">
+    <% notices.forEach((n) => { %>
+      <article class="ncc-surface-card p-4 notice-card <%= n.isPinned ? 'notice-card-pinned' : '' %>" data-category="<%= n.category %>">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="badge badge-batch"><%= n.category %></span>
+            <% if (n.isPinned) { %>
+              <span class="badge bg-warning text-dark"><i class="fa-solid fa-thumbtack me-1" aria-hidden="true"></i>Pinned</span>
+            <% } %>
+            <% if (n.eventDate) { %>
+              <span class="small fw-semibold text-primary">
+                <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i><%= new Date(n.eventDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+              </span>
+            <% } %>
+            <% if (n.location) { %>
+              <span class="small text-secondary">
+                <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= n.location %>
+              </span>
+            <% } %>
+          </div>
+
+          <% if (isUnitAdmin) { %>
+            <div class="d-flex gap-2">
+              <a href="<%= unitBase %>/notices/edit/<%= n._id %>" class="btn btn-outline-primary btn-sm">Edit</a>
+              <form action="<%= unitBase %>/notices/<%= n._id %>?_method=DELETE" method="POST" data-confirm="Delete notice &quot;<%= n.title %>&quot;?">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+        <h2 class="h5 fw-bold mb-2"><%= n.title %></h2>
+        <p class="text-secondary mb-0" style="white-space: pre-line;"><%= n.content %></p>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<script>
+  (() => {
+    const btns = [...document.querySelectorAll("[data-notice-cat]")];
+    const items = [...document.querySelectorAll("#noticesList article")];
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.noticeCat;
+        btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        items.forEach((item) => {
+          item.hidden = cat !== "All" && item.dataset.category !== cat;
+        });
+      });
+    });
+  })();
+</script>

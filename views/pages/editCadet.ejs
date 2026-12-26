@@ -1,0 +1,99 @@
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="editCadetHeading">
+  <div class="mb-4">
+    <a href="<%= unitBase %>/cadetListing" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Cadet Listing
+    </a>
+    <h1 id="editCadetHeading" class="h3 fw-bold mb-1">Edit Cadet Profile</h1>
+    <p class="text-secondary small mb-0">Updating <strong><%= cadet.name %></strong> in <%= unit.name %>.</p>
+  </div>
+
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert"><%= message %></div>
+  <% } %>
+
+  <form
+    method="POST"
+    action="<%= unitBase %>/admin/edit-cadet/<%= cadet._id %>?_method=PUT"
+    enctype="multipart/form-data"
+    class="ncc-validated vstack gap-3"
+    novalidate
+  >
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label for="name" class="form-label">Full Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" value="<%= cadet.name %>" required>
+      </div>
+      <div class="col-md-4">
+        <label for="rank" class="form-label">NCC Rank</label>
+        <select id="rank" name="rank" class="form-select">
+          <% ['Cadet', 'LCPL', 'CPL', 'SGT', 'CUO', 'SUO', 'Alumni'].forEach((r) => { %>
+            <option value="<%= r %>" <%= (cadet.rank || 'Cadet') === r ? 'selected' : '' %>><%= r %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="education" class="form-label">Education <span aria-hidden="true">*</span></label>
+      <input id="education" name="education" type="text" class="form-control" value="<%= cadet.education %>" required>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="contact" class="form-label">Contact Number <span aria-hidden="true">*</span></label>
+        <input id="contact" name="contact" type="tel" class="form-control" value="<%= cadet.contact %>" required>
+      </div>
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
+        <input id="email" name="email" type="email" class="form-control" value="<%= cadet.email %>" required>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="batch" class="form-label">Batch <span aria-hidden="true">*</span></label>
+        <input id="batch" name="batch" type="text" class="form-control" value="<%= cadet.batch %>" required>
+      </div>
+      <div class="col-md-6">
+        <label for="certificateStatus" class="form-label">Certificate Held</label>
+        <select id="certificateStatus" name="certificateStatus" class="form-select">
+          <% ['None', 'A', 'B', 'C'].forEach((c) => { %>
+            <option value="<%= c %>" <%= (cadet.certificateStatus || 'None') === c ? 'selected' : '' %>><%= c === 'None' ? 'None / In Training' : c + ' Certificate' %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="paradesAttended" class="form-label">Parades Attended</label>
+        <input id="paradesAttended" name="paradesAttended" type="number" min="0" value="<%= cadet.paradesAttended || 0 %>" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <label for="totalParades" class="form-label">Total Parades Held</label>
+        <input id="totalParades" name="totalParades" type="number" min="0" value="<%= cadet.totalParades || 0 %>" class="form-control">
+      </div>
+    </div>
+
+    <div>
+      <label for="campsAttended" class="form-label">Camps Attended (comma-separated)</label>
+      <input id="campsAttended" name="campsAttended" type="text" class="form-control" value="<%= (cadet.campsAttended || []).join(', ') %>">
+    </div>
+
+    <div>
+      <label for="achievement" class="form-label">Achievement</label>
+      <input id="achievement" name="achievement" type="text" class="form-control" value="<%= cadet.achievement || '' %>">
+    </div>
+
+    <div>
+      <label for="img" class="form-label">Replace Portrait Photo (Optional)</label>
+      <span class="form-hint">Leave blank to keep the existing photo.</span>
+      <input id="img" name="img" type="file" accept="image/*" class="form-control">
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="<%= unitBase %>/cadetListing" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn ncc-btn-navy px-4">Save Changes</button>
+    </div>
+  </form>
+</section>

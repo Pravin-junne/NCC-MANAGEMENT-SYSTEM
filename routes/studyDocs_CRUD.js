@@ -1,81 +1,120 @@
 const express = require("express");
-const router = express.Router();
 const multer = require("multer");
-const { storage, cloudinary } = require("../cloudConfig.js"); // Cloudinary config
-const { isAdmin } = require("../middleware"); // Middleware for admin access
-const StudyDocument = require("../models/studyDocument"); // Model for documents
-
-
-
-// Route to render the upload form (Only Admins can access)
-router.get("/upload", (req, res) => {
-    res.render("pages/uploadDocument"); // Make sure this file exists inside "views/pages/"
-});
+const router = express.Router({ mergeParams: true });
+const { storage } = require("../cloudConfig");
+const { requireUnitAdmin, getPlanLimits } = require("../middleware");
+const StudyDocument = require("../models/studyDocument");
+const { deleteCloudinaryAsset } = require("../utils/cloudinaryHelper");
 
 const upload = multer({ storage });
 
-//  Route to upload a study document (Admin Only)
-router.post("/upload",  upload.single("file"), async (req, res) => {
-    try {
-        const { title } = req.body;
-        if (!req.file || !title) {
-            return res.status(400).send("Missing file or title");
-        }
-
-        const newDoc = new StudyDocument({
-            title,
-            fileUrl: req.file.path || req.file.secure_url, // Ensure correct URL Cloudinary URL
-            uploadedAt: new Date(),
-        });
-
-        await newDoc.save();
-        res.redirect('/studyDocs/documents');  // Redirect back to documents page
-    } catch (error) {
-        console.error("Error uploading document:", error);
-        res.status(500).send("Server Error");
-    }
+router.get("/", async (req, res, next) => {
+  try {
+    const documents = await StudyDocument.find({ unitId: req.unit._id })
+      .sort({ uploadedAt: -1 })
+      .lean();
+    res.render("pages/documents", { documents, message: req.flash("message") });
+  } catch (error) {
+    next(error);
+  }
 });
 
-//  Route to get all study documents (Accessible to all)
-router.get("/documents", async (req, res) => {
-    try {
-        const documents = await StudyDocument.find();
-        res.render("pages/documents", { documents });
-    } catch (error) {
-        console.error("Error fetching documents:", error);
-        res.status(500).send("Server Error");
-    }
+router.get("/upload", requireUnitAdmin, (req, res) => {
+  res.render("pages/uploadDocument", { doc: null, message: req.flash("message") });
 });
 
-//  Route to delete a document (Admin Only)
-router.delete("/documents/:id", isAdmin, async (req, res) => {
-    try {
-        const doc = await StudyDocument.findById(req.params.id);
-        if (!doc) {
-            return res.status(404).send("Document not found");
-        }
-
-        // Extract publicId correctly
-        const urlParts = doc.fileUrl.split("/");
-        const publicIdWithExt = urlParts[urlParts.length - 1]; // Get last part
-        const publicId = publicIdWithExt.split(".")[0]; // Remove file extension
-
-        
-
-
-        // Delete from Cloudinary
-        await cloudinary.uploader.destroy(`NCC_Documents/${publicId}`, { resource_type: "raw" });
-
-       // await cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
-
-        // Delete from MongoDB
-        await StudyDocument.findByIdAndDelete(req.params.id);
-
-        res.redirect('/studyDocs/documents');  // Redirect back to documents page
-    } catch (error) {
-        console.error("Error deleting document:", error);
-        res.status(500).send("Server Error");
+router.post("/upload", requireUnitAdmin, upload.single("file"), async (req, res) => {
+  try {
+    const limits = getPlanLimits(req.unit.plan);
+    const count = await StudyDocument.countDocuments({ unitId: req.unit._id });
+    if (count >= limits.documents) {
+      req.flash("message", `Starter plan limit (${limits.documents} study documents) reached.`);
+      return res.redirect(`/u/${req.unit.slug}/studyDocs/upload`);
     }
+
+    const { title, category, description } = req.body;
+    if (!req.file || !title) {
+      req.flash("message", "Title and document file are required.");
+      return res.redirect(`/u/${req.unit.slug}/studyDocs/upload`);
+    }
+
+    await StudyDocument.create({
+      unitId: req.unit._id,
+      title,
+      category: category || "General",
+      description: description || "",
+      fileUrl: req.file.path || req.file.secure_url,
+      uploadedAt: new Date(),
+    });
+
+    req.flash("message", `Uploaded "${title}".`);
+    return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+  } catch (error) {
+    console.error("Error uploading document:", error);
+    req.flash("message", "Failed to upload study document.");
+    return res.redirect(`/u/${req.unit.slug}/studyDocs/upload`);
+  }
+});
+
+router.get("/edit/:id", requireUnitAdmin, async (req, res, next) => {
+  try {
+    const doc = await StudyDocument.findOne({ _id: req.params.id, unitId: req.unit._id }).lean();
+    if (!doc) {
+      return res.status(404).render("pages/notFound", {
+        title: "Document Not Found",
+        message: "Study document not found.",
+      });
+    }
+    res.render("pages/uploadDocument", { doc, message: req.flash("message") });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/edit/:id", requireUnitAdmin, upload.single("file"), async (req, res) => {
+  try {
+    const doc = await StudyDocument.findOne({ _id: req.params.id, unitId: req.unit._id });
+    if (!doc) {
+      req.flash("message", "Document not found.");
+      return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+    }
+
+    doc.title = req.body.title || doc.title;
+    doc.category = req.body.category || doc.category;
+    doc.description = req.body.description || "";
+    if (req.file) {
+      await deleteCloudinaryAsset(doc.fileUrl, "raw");
+      doc.fileUrl = req.file.path || req.file.secure_url;
+    }
+
+    await doc.save();
+    req.flash("message", `Updated "${doc.title}".`);
+    return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+  } catch (error) {
+    console.error("Error editing document:", error);
+    req.flash("message", "Could not update study document.");
+    return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+  }
+});
+
+router.delete("/:id", requireUnitAdmin, async (req, res) => {
+  try {
+    const doc = await StudyDocument.findOne({ _id: req.params.id, unitId: req.unit._id });
+    if (!doc) {
+      req.flash("message", "Document not found.");
+      return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+    }
+
+    await deleteCloudinaryAsset(doc.fileUrl, "raw");
+    await StudyDocument.deleteOne({ _id: doc._id, unitId: req.unit._id });
+
+    req.flash("message", "Study document deleted.");
+    return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+  } catch (error) {
+    console.error("Error deleting document:", error);
+    req.flash("message", "Failed to delete document.");
+    return res.redirect(`/u/${req.unit.slug}/studyDocs`);
+  }
 });
 
 module.exports = router;

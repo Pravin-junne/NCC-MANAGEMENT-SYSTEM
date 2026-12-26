@@ -1,0 +1,137 @@
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i><%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<section class="ncc-hero mb-5" aria-labelledby="saasHeroTitle">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <p class="ncc-hero-college">Multi-Unit NCC Management SaaS Platform</p>
+      <h1 id="saasHeroTitle" class="ncc-hero-title">
+        One Command Portal for Every NCC Unit &amp; Alumni Network
+      </h1>
+      <p class="ncc-hero-subtitle mb-4">
+        Launch a dedicated portal for your college's Army, Naval, or Air Wing NCC unit in under 60 seconds—complete with batch-wise alumni directories, parade attendance tracking, notice boards, e-library, event reports, and photo galleries.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/register-unit" class="btn ncc-btn-gold btn-lg px-4">
+          <i class="fa-solid fa-rocket me-2" aria-hidden="true"></i>Launch Your Unit Portal
+        </a>
+        <a href="/u/bjs-div-x" class="btn btn-outline-light btn-lg px-4">
+          <i class="fa-solid fa-anchor me-2" aria-hidden="true"></i>Explore BJS DIV-X Demo
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      <div class="ncc-visitor-pill">
+        <i class="fa-solid fa-building-flag text-warning" aria-hidden="true"></i>
+        <span><strong><%= units.length %></strong> Active NCC <%= units.length === 1 ? 'Unit' : 'Units' %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="platformFeaturesHeading">
+  <h2 id="platformFeaturesHeading" class="h4 fw-bold mb-3">Everything an NCC Unit Needs</h2>
+  <div class="quick-grid">
+    <div class="ncc-surface-card p-4">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
+      <h3 class="h5 fw-bold mb-1">Batch-Separated Directory</h3>
+      <p class="text-secondary small mb-0">Organize alumni &amp; active cadets by batch, rank, certificates, and achievements.</p>
+    </div>
+    <div class="ncc-surface-card p-4">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></div>
+      <h3 class="h5 fw-bold mb-1">Parade &amp; Camp Tracker</h3>
+      <p class="text-secondary small mb-0">Mark session attendance in bulk and track 75% B/C Certificate eligibility automatically.</p>
+    </div>
+    <div class="ncc-surface-card p-4">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+      <h3 class="h5 fw-bold mb-1">Notice &amp; Parade Board</h3>
+      <p class="text-secondary small mb-0">Pin parade schedules, camp reporting instructions, and exam circulars.</p>
+    </div>
+    <div class="ncc-surface-card p-4">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
+      <h3 class="h5 fw-bold mb-1">Categorized e-Library</h3>
+      <p class="text-secondary small mb-0">Organize B-Cert, C-Cert, and specialized wing materials with inline PDF previews.</p>
+    </div>
+  </div>
+</section>
+
+<section id="units" class="mb-5" aria-labelledby="activeUnitsHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 id="activeUnitsHeading" class="h4 fw-bold mb-0">Active NCC Unit Portals</h2>
+    <a href="/register-unit" class="btn btn-sm ncc-btn-navy">+ Onboard New Unit</a>
+  </div>
+
+  <div class="cadet-grid">
+    <% units.forEach((u) => { %>
+      <article class="ncc-surface-card p-4 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <span class="badge badge-batch rounded-pill px-3 py-1"><%= u.wing %> Wing</span>
+          <span class="badge bg-light text-dark border text-uppercase"><%= u.plan %></span>
+        </div>
+        <h3 class="h5 fw-bold mb-1"><%= u.name %></h3>
+        <p class="text-secondary small mb-3"><%= u.collegeName %></p>
+        <p class="small mb-3">
+          <strong>ANO:</strong> <%= u.anoName %><br>
+          <strong>Cadets:</strong> <%= u.cadetCount %> &bull; <strong>Visits:</strong> <%= u.visitorCount %>
+        </p>
+        <a href="/u/<%= u.slug %>" class="btn ncc-btn-navy btn-sm mt-auto">
+          <i class="fa-solid fa-arrow-right-to-bracket me-1" aria-hidden="true"></i>Open Unit Portal
+        </a>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="mb-4" aria-labelledby="plansHeading">
+  <h2 id="plansHeading" class="h4 fw-bold mb-3">SaaS Plans for Colleges &amp; Battalions</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="plan-card h-100">
+        <span class="text-uppercase small fw-bold text-secondary">Starter</span>
+        <h3 class="h4 fw-bold mt-1 mb-2">Free Forever</h3>
+        <p class="text-secondary small mb-3">Ideal for small college platoons starting their digital archive.</p>
+        <ul class="small ps-3 mb-4">
+          <li>Dedicated <code>/u/your-unit</code> portal</li>
+          <li>Up to 50 Cadet profiles</li>
+          <li>Up to 15 Study Docs &amp; 15 Reports</li>
+          <li>Up to 25 Gallery Photos</li>
+        </ul>
+        <a href="/register-unit?plan=starter" class="btn btn-outline-primary mt-auto">Start Free</a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="plan-card plan-card-featured h-100">
+        <span class="text-uppercase small fw-bold text-warning">Most Popular</span>
+        <h3 class="h4 fw-bold mt-1 mb-2">Unit Pro</h3>
+        <p class="text-secondary small mb-3">Full-featured portal for active Army, Naval, and Air NCC divisions.</p>
+        <ul class="small ps-3 mb-4">
+          <li>Unlimited Cadets &amp; Batches</li>
+          <li>Unlimited Docs, Reports &amp; Gallery</li>
+          <li>Parade Attendance &amp; B/C Cert Tracker</li>
+          <li>Notice Board &amp; Custom ANO Branding</li>
+        </ul>
+        <a href="/register-unit?plan=pro" class="btn ncc-btn-gold mt-auto">Launch Pro Portal</a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="plan-card h-100">
+        <span class="text-uppercase small fw-bold text-secondary">Enterprise</span>
+        <h3 class="h4 fw-bold mt-1 mb-2">Battalion Group</h3>
+        <p class="text-secondary small mb-3">For multi-college NCC battalions and group headquarters.</p>
+        <ul class="small ps-3 mb-4">
+          <li>Multiple Unit Portals under one HQ</li>
+          <li>Dedicated Cloud Storage Isolation</li>
+          <li>Priority Support &amp; Custom Domains</li>
+          <li>Cross-Unit Camp &amp; Exam Reporting</li>
+        </ul>
+        <a href="/register-unit?plan=enterprise" class="btn ncc-btn-navy mt-auto">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>

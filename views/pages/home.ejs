@@ -9,63 +9,114 @@
 <section class="ncc-hero mb-4" aria-labelledby="heroHeading">
   <div class="row align-items-center g-4">
     <div class="col-lg-8">
-      <p class="ncc-hero-college">
-        Bharatiya Jain Sanghatana's Arts, Science and Commerce College, Wagholi, Pune
-      </p>
-      <h1 id="heroHeading" class="ncc-hero-title">
-        3 MAH Naval Unit NCC Pune — DIV-X
-      </h1>
-      <p class="ncc-hero-subtitle mb-4">
-        Empowering cadets and connecting our proud alumni network with training resources, event reports, and unit memories.
-      </p>
+      <p class="ncc-hero-college"><%= unit.collegeName %></p>
+      <h1 id="heroHeading" class="ncc-hero-title"><%= unit.name %></h1>
+      <p class="ncc-hero-subtitle mb-4"><%= unit.motto %></p>
       <div class="d-flex flex-wrap gap-2">
-        <a href="/cadetListing" class="btn ncc-btn-gold btn-lg px-4">
-          <i class="fa-solid fa-users me-2" aria-hidden="true"></i>View Cadet Listings
+        <a href="<%= unitBase %>/cadetListing" class="btn ncc-btn-gold btn-lg px-4">
+          <i class="fa-solid fa-users me-2" aria-hidden="true"></i>View Cadet Batches
         </a>
-        <a href="/studyDocs/documents" class="btn btn-outline-light btn-lg px-4">
-          <i class="fa-solid fa-book-open me-2" aria-hidden="true"></i>Study Material
+        <a href="<%= unitBase %>/notices" class="btn btn-outline-light btn-lg px-4">
+          <i class="fa-solid fa-bullhorn me-2" aria-hidden="true"></i>Notice Board
         </a>
       </div>
     </div>
     <div class="col-lg-4 text-lg-end">
-      <div class="ncc-visitor-pill">
-        <i class="fa-solid fa-eye text-warning" aria-hidden="true"></i>
-        <span>Total Visitors: <strong><%= visitorCount %></strong></span>
+      <div class="d-flex flex-column align-items-lg-end gap-2">
+        <span class="badge badge-batch rounded-pill px-3 py-2"><%= unit.wing %> Wing &bull; <%= unit.plan.toUpperCase() %></span>
+        <div class="ncc-visitor-pill">
+          <i class="fa-solid fa-eye text-warning" aria-hidden="true"></i>
+          <span>Total Visitors: <strong><%= visitorCount %></strong></span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="mb-5" aria-labelledby="quickAccessHeading">
-  <h2 id="quickAccessHeading" class="h4 fw-bold mb-3">Explore DIV-X Portal</h2>
+  <h2 id="quickAccessHeading" class="h4 fw-bold mb-3">Unit Portal Modules</h2>
   <div class="quick-grid">
-    <a href="/cadetListing" class="ncc-surface-card quick-card">
+    <a href="<%= unitBase %>/cadetListing" class="ncc-surface-card quick-card">
       <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-user-graduate"></i></div>
-      <h3 class="h5 fw-bold mb-1">Cadet Alumni</h3>
-      <p class="text-secondary small mb-0">Browse ex-cadets, batches, contact info, and achievements.</p>
+      <h3 class="h5 fw-bold mb-1">Cadet Batches (<%= stats.cadetCount %>)</h3>
+      <p class="text-secondary small mb-0">Browse alumni &amp; cadets separated by batch with ranks and achievements.</p>
     </a>
-    <a href="/studyDocs/documents" class="ncc-surface-card quick-card">
+    <a href="<%= unitBase %>/attendance" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></div>
+      <h3 class="h5 fw-bold mb-1">Attendance &amp; Camps</h3>
+      <p class="text-secondary small mb-0">Check parade attendance percentages and 75% B/C Certificate eligibility.</p>
+    </a>
+    <a href="<%= unitBase %>/notices" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+      <h3 class="h5 fw-bold mb-1">Notice Board</h3>
+      <p class="text-secondary small mb-0">Upcoming parades, training camps, and exam circulars.</p>
+    </a>
+    <a href="<%= unitBase %>/studyDocs" class="ncc-surface-card quick-card">
       <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-book"></i></div>
-      <h3 class="h5 fw-bold mb-1">NCC e-Library</h3>
-      <p class="text-secondary small mb-0">Read online or download training notes and study guides.</p>
+      <h3 class="h5 fw-bold mb-1">e-Library (<%= stats.docCount %>)</h3>
+      <p class="text-secondary small mb-0">Categorized B-Cert, C-Cert, and specialized wing study guides.</p>
     </a>
-    <a href="/event/eventReport" class="ncc-surface-card quick-card">
+    <a href="<%= unitBase %>/events" class="ncc-surface-card quick-card">
       <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
-      <h3 class="h5 fw-bold mb-1">Event Reports</h3>
-      <p class="text-secondary small mb-0">Review official reports and milestones from unit activities.</p>
+      <h3 class="h5 fw-bold mb-1">Event Reports (<%= stats.reportCount %>)</h3>
+      <p class="text-secondary small mb-0">Official reports and highlights from unit camps &amp; activities.</p>
     </a>
-    <a href="/gallery" class="ncc-surface-card quick-card">
+    <a href="<%= unitBase %>/gallery" class="ncc-surface-card quick-card">
       <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
-      <h3 class="h5 fw-bold mb-1">Gallery of Vibes</h3>
-      <p class="text-secondary small mb-0">Explore uniform, drill, award ceremony, and cadet moments.</p>
+      <h3 class="h5 fw-bold mb-1">Photo Gallery (<%= stats.galleryCount %>)</h3>
+      <p class="text-secondary small mb-0">Uniform, drill, award ceremony, and cadet memories.</p>
     </a>
   </div>
 </section>
 
+<section class="mb-5" aria-labelledby="unitNoticesHeading">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 id="unitNoticesHeading" class="h4 fw-bold mb-0">Latest Notices &amp; Upcoming Schedule</h2>
+    <a href="<%= unitBase %>/notices" class="btn btn-sm btn-outline-primary">View All Notices</a>
+  </div>
+
+  <% if (!notices || notices.length === 0) { %>
+    <div class="ncc-surface-card p-4 text-center text-secondary">
+      No active notices posted yet.
+      <% if (isUnitAdmin) { %>
+        <a href="<%= unitBase %>/notices/new" class="ms-2 fw-semibold">Post first notice</a>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="row g-3">
+      <% notices.forEach((n) => { %>
+        <div class="col-md-6">
+          <article class="ncc-surface-card p-3 h-100 notice-card <%= n.isPinned ? 'notice-card-pinned' : '' %>">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge badge-batch"><%= n.category %></span>
+              <% if (n.isPinned) { %>
+                <span class="badge bg-warning text-dark"><i class="fa-solid fa-thumbtack me-1" aria-hidden="true"></i>Pinned</span>
+              <% } %>
+            </div>
+            <h3 class="h6 fw-bold mb-1"><%= n.title %></h3>
+            <p class="text-secondary small mb-2"><%= n.content %></p>
+            <% if (n.eventDate || n.location) { %>
+              <p class="small fw-semibold text-primary mb-0">
+                <% if (n.eventDate) { %>
+                  <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i><%= new Date(n.eventDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                <% } %>
+                <% if (n.location) { %>
+                  &bull; <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= n.location %>
+                <% } %>
+              </p>
+            <% } %>
+          </article>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<% if (unit.slug === 'bjs-div-x') { %>
 <section class="mb-5" aria-labelledby="highlightsHeading">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 id="highlightsHeading" class="h4 fw-bold mb-0">Unit Highlights</h2>
-    <a href="/gallery" class="btn btn-sm btn-outline-primary">View Full Gallery</a>
+    <a href="<%= unitBase %>/gallery" class="btn btn-sm btn-outline-primary">View Full Gallery</a>
   </div>
 
   <div id="unitHighlightsCarousel" class="carousel slide ncc-carousel" data-bs-ride="carousel" data-bs-interval="4000">
@@ -128,13 +179,14 @@
     </button>
   </div>
 </section>
+<% } %>
 
 <section class="ncc-surface-card p-4 p-md-5" aria-labelledby="anoHeading">
   <div class="row g-4 align-items-center">
     <div class="col-md-4 d-flex justify-content-center">
       <img
-        src="https://res.cloudinary.com/djyljiabf/image/upload/v1749580458/ANO_a4ouwt.jpg"
-        alt="Sub Lieutenant Dr. Shivaji M. Sonawane, Associate NCC Officer"
+        src="<%= unit.anoPhotoUrl || 'https://res.cloudinary.com/djyljiabf/image/upload/v1749580458/ANO_a4ouwt.jpg' %>"
+        alt="<%= unit.anoName %>, Associate NCC Officer"
         class="ano-photo"
         loading="lazy"
       >
@@ -142,35 +194,15 @@
 
     <div class="col-md-8">
       <span class="badge badge-batch mb-2">Associate NCC Officer (ANO)</span>
-      <h2 id="anoHeading" class="h3 fw-bold mb-3">
-        Sub Lt. Dr. Shivaji M. Sonawane
-      </h2>
+      <h2 id="anoHeading" class="h3 fw-bold mb-3"><%= unit.anoName %></h2>
       <p class="text-secondary mb-3">
-        Serving as the Associate NCC Officer of our unit with dedication and discipline, Dr. Shivaji M. Sonawane blends military training with academic mentorship—guiding cadets toward careers in the Indian Armed Forces and leadership across every field.
+        <%= unit.anoBio || 'Guiding NCC cadets with discipline, academic mentorship, and leadership training.' %>
       </p>
-      <p class="text-secondary mb-3">
-        He initiated <strong>“Div-X”</strong> to bridge former and current cadets into a supportive, lifelong alumni network.
-      </p>
-
-      <button
-        class="btn ncc-btn-navy mb-3"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#anoHighlights"
-        aria-expanded="true"
-        aria-controls="anoHighlights"
-      >
-        <i class="fa-solid fa-award me-2" aria-hidden="true"></i>Unit Milestones Under His Leadership
-      </button>
-
-      <div class="collapse show" id="anoHighlights">
-        <ul class="mb-2 ps-3">
-          <li class="mb-1">Excelled in NCC activities, drills, and national-level camps.</li>
-          <li class="mb-1">Mentored multiple cadets selected into the Army, Navy, and Air Force.</li>
-          <li class="mb-1">Built a strong culture of discipline, patriotism, and unity.</li>
-        </ul>
-        <p class="text-muted small mb-0 text-end"><em>— Pravin Junne</em></p>
-      </div>
+      <% if (unit.anoContact) { %>
+        <p class="small fw-semibold mb-0">
+          <i class="fa-solid fa-phone me-2 text-primary" aria-hidden="true"></i>Contact: <%= unit.anoContact %>
+        </p>
+      <% } %>
     </div>
   </div>
 </section>
