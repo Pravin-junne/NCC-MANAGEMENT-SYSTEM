@@ -1,120 +1,188 @@
-<!DOCTYPE html>
-<html lang="en">
+<section class="page-banner" aria-labelledby="cadetPageHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>Alumni Directory
+      </span>
+      <h1 id="cadetPageHeading">NCC Alumni Network</h1>
+      <p>
+        Recognizing and connecting ex-cadets who carry forward the values of discipline, leadership, and service across defense, civil services, education, and industry.
+      </p>
+    </div>
+    <% if (currUser) { %>
+      <a href="/admin/add-cadet" class="btn ncc-btn-gold">
+        <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add Cadet
+      </a>
+    <% } %>
+  </div>
+</section>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title> Show All Cadets</title>
-</head>
+<%
+  const batches = [...new Set(cadet.map(c => c.batch).filter(Boolean))].sort();
+%>
 
-<body>
-
-  <h1 id="h1Doc">NCC Alumni Network</h1>
-  <h3 id="h3Doc">
-    The NCC Alumni Network is a dedicated space to recognize and connect our esteemed ex-cadets who have carried forward
-    the values of discipline, leadership, and service into their professional lives. This platform celebrates their
-    achievements across various fields—defense, civil services, corporate, education, and more—while inspiring the next
-    generation of cadets. Together, they form a strong community that reflects the true spirit and legacy of the
-    National Cadet Corps
-  </h3>
-  <hr>
-  <div class="container card list-card mt-5">
-    <div class="row" id="cardStyle">
-      <% cadet.forEach(function(cadet) { %>
-        <div class="col-md-4 mt-5">
-          <div class="card">
-
-            <div class="cadetImg">
-              <img class="card-img-top show-img " src="<%= cadet.img %>" alt="Cadet Image" class="card-img-top">
-            </div>
-
-            <div class="card-body">
-              <h5 class="card-title text-center">
-                <%= cadet.name %>
-              </h5>
-              <hr>
-
-              <p class="card-text">
-                <b>
-                  Education:
-                </b>
-                <%= cadet.education %>
-              </p>
-              <hr>
-              <!--<p class="card-text">Age: <%=// cadet.age %></p>-->
-
-              <p class="card-text">
-                <b>
-                  Contact:
-                </b>
-                <%= cadet.contact %>
-              </p>
-              <hr>
-
-              <p class="card-text">
-                <b>
-                  Email:
-                </b>
-                <%= cadet.email %>
-              </p>
-              <hr>
-
-              <p class="card-text">
-                <b>
-                  Batch:
-                </b>
-                <%= cadet.batch %>
-              </p>
-
-              <p class="card-text">
-                <b>
-                  Achievement:
-                </b>
-                  <%= cadet.achievement %>
-              </p>
-
-              <%if(currUser){%>
-                  <button onclick="deleteCadet('<%= cadet._id %>')" class="btn btn-danger text-center">
-                    Delete
-                  </button>
-              <%}%>
-            </div>
-          </div>
-        </div>
-        <% }); %>
+<search class="ncc-surface-card p-3 mb-4 ncc-toolbar">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-6">
+      <label for="cadetSearchInput" class="form-label fw-semibold mb-1">Search Cadets</label>
+      <input
+        type="search"
+        id="cadetSearchInput"
+        class="form-control"
+        placeholder="Search by name, education, or achievement..."
+      >
+    </div>
+    <div class="col-md-4">
+      <label for="cadetBatchFilter" class="form-label fw-semibold mb-1">Filter by Batch</label>
+      <select id="cadetBatchFilter" class="form-select">
+        <option value="All">All Batches</option>
+        <% batches.forEach(batch => { %>
+          <option value="<%= batch %>"><%= batch %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-2 text-md-end">
+      <p id="cadetResultCount" class="mb-2 fw-semibold text-secondary">
+        <%= cadet.length %> <%= cadet.length === 1 ? 'cadet' : 'cadets' %>
+      </p>
     </div>
   </div>
+</search>
 
+<% if (cadet.length === 0) { %>
+  <div class="ncc-surface-card p-5 text-center">
+    <i class="fa-solid fa-users-slash fa-2x text-secondary mb-3" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">No Cadets Listed Yet</h2>
+    <p class="text-secondary mb-0">Cadet alumni profiles will appear here once added by an administrator.</p>
+  </div>
+<% } else { %>
+  <div id="cadetGrid" class="cadet-grid">
+    <% cadet.forEach(function(item) { %>
+      <article
+        class="ncc-surface-card cadet-card"
+        data-search="<%= `${item.name} ${item.education} ${item.batch} ${item.achievement || ''}`.toLowerCase() %>"
+        data-batch="<%= item.batch %>"
+      >
+        <div class="cadet-photo-wrap">
+          <img
+            class="cadet-photo"
+            src="<%= item.img %>"
+            alt="Portrait of cadet <%= item.name %>"
+            loading="lazy"
+          >
+        </div>
 
-  <!--delete script-->
-  <script>
-    async function deleteCadet(cadetId) {
-      if (confirm("Are you sure you want to delete this cadet?")) {
-        try {
-          let response = await fetch(`/admin/delete-cadet/${cadetId}`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" }
-          });
+        <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+          <div class="text-center mb-3">
+            <h2 class="h5 fw-bold mb-1"><%= item.name %></h2>
+            <span class="badge badge-batch rounded-pill px-3 py-1">Batch <%= item.batch %></span>
+          </div>
 
-          let result = await response.json();
-          if (result.success) {
-            alert("Cadet deleted successfully!");
-            window.location.reload(); // Reload page to update list
-          } else {
-            alert("Failed to delete cadet.");
-          }
-        } catch (error) {
-          console.error("Error:", error);
-          alert("An error occurred while deleting.");
-        }
-      }
-    }
-  </script>
+          <ul class="cadet-meta-list mb-3">
+            <li class="cadet-meta-item">
+              <span class="cadet-meta-label">Education</span>
+              <span class="cadet-meta-value"><%= item.education %></span>
+            </li>
+            <li class="cadet-meta-item">
+              <span class="cadet-meta-label">Contact</span>
+              <span class="cadet-meta-value"><%= item.contact %></span>
+            </li>
+            <li class="cadet-meta-item">
+              <span class="cadet-meta-label">Email</span>
+              <span class="cadet-meta-value"><%= item.email %></span>
+            </li>
+            <% if (item.achievement && item.achievement.trim()) { %>
+              <li class="cadet-meta-item">
+                <span class="cadet-meta-label">Achievement</span>
+                <span class="cadet-meta-value fw-semibold text-primary"><%= item.achievement %></span>
+              </li>
+            <% } %>
+          </ul>
 
+          <% if (currUser) { %>
+            <div class="mt-auto pt-2 text-end">
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm delete-cadet-btn"
+                data-cadet-id="<%= item._id %>"
+                data-cadet-name="<%= item.name %>"
+              >
+                <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete Cadet
+              </button>
+            </div>
+          <% } %>
+        </div>
+      </article>
+    <% }); %>
   </div>
 
+  <div id="cadetEmptyFilter" class="ncc-surface-card p-5 text-center mt-3" hidden>
+    <i class="fa-solid fa-magnifying-glass fa-2x text-secondary mb-3" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">No Matching Cadets Found</h2>
+    <p class="text-secondary mb-0">Try clearing your search query or selecting a different batch.</p>
+  </div>
+<% } %>
 
+<script>
+  (() => {
+    const searchInput = document.getElementById("cadetSearchInput");
+    const batchSelect = document.getElementById("cadetBatchFilter");
+    const cards = [...document.querySelectorAll("#cadetGrid .cadet-card")];
+    const countEl = document.getElementById("cadetResultCount");
+    const emptyEl = document.getElementById("cadetEmptyFilter");
 
-</body>
+    function filterCadets() {
+      const query = (searchInput?.value || "").trim().toLowerCase();
+      const batch = batchSelect?.value || "All";
+      let visible = 0;
 
-</html>
+      cards.forEach((card) => {
+        const matchesQuery = !query || card.dataset.search.includes(query);
+        const matchesBatch = batch === "All" || card.dataset.batch === batch;
+        const show = matchesQuery && matchesBatch;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? "cadet" : "cadets"}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+      if (window.nccAnnounce) {
+        window.nccAnnounce(`Showing ${visible} ${visible === 1 ? "cadet" : "cadets"}`);
+      }
+    }
+
+    searchInput?.addEventListener("input", filterCadets);
+    batchSelect?.addEventListener("change", filterCadets);
+
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest(".delete-cadet-btn");
+      if (!btn) return;
+      deleteCadet(btn.dataset.cadetId, btn.dataset.cadetName);
+    });
+  })();
+
+  async function deleteCadet(cadetId, cadetName) {
+    const ok = await window.nccConfirm(`Delete cadet profile for "${cadetName}"?`, "Delete Cadet");
+    if (!ok) return;
+
+    try {
+      const response = await fetch(`/admin/delete-cadet/${cadetId}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" }
+      });
+      const result = await response.json();
+      if (result.success) {
+        window.location.reload();
+      } else {
+        alert(result.message || "Failed to delete cadet.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("An error occurred while deleting.");
+    }
+  }
+</script>

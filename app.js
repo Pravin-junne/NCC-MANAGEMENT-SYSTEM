@@ -66,9 +66,10 @@ require("./config/passport")(passport);
 // ✅ Flash Messages
 app.use(flash());
 
-// ✅ Store user in locals
+// ✅ Store user and current path in locals
 app.use((req, res, next) => {
     res.locals.currUser = req.user || null;
+    res.locals.currentPath = req.path;
     next();
 });
 

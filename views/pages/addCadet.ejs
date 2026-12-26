@@ -1,99 +1,140 @@
-<style>
-    .vh-100 {
-        height: 100vh; 
-    }
-</style>
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="addCadetHeading">
+  <div class="mb-4">
+    <a href="/admin" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Dashboard
+    </a>
+    <h1 id="addCadetHeading" class="h3 fw-bold mb-1">Add New Cadet Listing</h1>
+    <p class="text-secondary small mb-0">Create a new alumni profile for the NCC Cadet Network.</p>
+  </div>
 
-<body>
-    <u>
-        <h5 style="text-align: center">Add New Cadet Listing</h5>
-    </u>
-    <form 
-    method="POST" 
-    action="/admin/add-cadet" 
-    novalidate 
-    class="row g-3 needs-validation" 
+  <form
+    method="POST"
+    action="/admin/add-cadet"
     enctype="multipart/form-data"
-    >
-    
-    <div class="container-fluid vh-100">
-            
-            <div class="">
-                <label for="name" class="form-label">Name</label>
-                <input 
-                name="name" 
-                placeholder="Enter Your Name" 
-                type="text"
-                class="form-control"
-                required>
-                <div class="invalid-feedback">Please enter the name</div>
-            </div>
-        
-            <div class="">
-                <label for="education" class="form-label">Education</label>
-                <input 
-                name="education" 
-                placeholder="Enter education details" 
-                type="text"
-                class="form-control"
-                required>
-                <div class="invalid-feedback">Please enter the degree names.</div>
-            </div>
+    class="ncc-validated vstack gap-3"
+    novalidate
+  >
+    <div>
+      <label for="name" class="form-label">Full Name <span aria-hidden="true">*</span></label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        class="form-control"
+        autocomplete="name"
+        placeholder="e.g., Cadet Rahul Sharma"
+        data-error="cadet-name-error"
+        required
+      >
+      <div id="cadet-name-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter the cadet's name.
+      </div>
+    </div>
 
-            <div class="">
-                <label for="contact" class="form-label">Contact</label>
-                <input 
-                name="contact" 
-                placeholder="Enter your active phone number" 
-                type="text"
-                class="form-control"
-                required>
-                <div class="invalid-feedback">Please enter phone number</div>
-            </div>
-        
-            <div class="">
-                <label for="email" class="form-label">E-mail</label>
-                <input 
-                name="email" 
-                placeholder="Enter email" 
-                type="email"
-                class="form-control"
-                required>
-                <div class="invalid-feedback">Please enter the email</div>
-            </div>
-        
-            <div class="">
-                <label for="batch" class="form-label">Batch</label>
-                <input 
-                name="batch" 
-                placeholder="Enter the starting year and final year (e.g., 2022-2025)" 
-                type="text"
-                class="form-control"
-                required>
-                <div class="invalid-feedback">Please enter the batch you belong to</div>
-            </div>
-        
-            <div class="">
-                <label for="achievement" class="form-label">Achievement</label>
-                <input 
-                name="achievement" 
-                placeholder="Enter your achievements" 
-                type="text"
-                class="form-control">
-                <div class="invalid-feedback">Please enter the achievements</div>
-            </div>
+    <div>
+      <label for="education" class="form-label">Education <span aria-hidden="true">*</span></label>
+      <input
+        id="education"
+        name="education"
+        type="text"
+        class="form-control"
+        placeholder="e.g., B.Sc. Computer Science"
+        data-error="cadet-education-error"
+        required
+      >
+      <div id="cadet-education-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter education details.
+      </div>
+    </div>
 
-            <div class="">
-                <label for="img" class="form-label">Upload Image</label>
-                <input 
-                name="img" 
-                type="file"
-                class="form-control">
-                <div class="invalid-feedback">Please upload the image</div>
-            </div>
-        
-            <button class="btn btn-success mb-3 ">Add</button>
-            <br><br>
-        </div>
-    </form>
-</body>
+    <div>
+      <label for="contact" class="form-label">Contact Number <span aria-hidden="true">*</span></label>
+      <input
+        id="contact"
+        name="contact"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        class="form-control"
+        placeholder="Active phone number"
+        data-error="cadet-contact-error"
+        required
+      >
+      <div id="cadet-contact-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter a contact number.
+      </div>
+    </div>
+
+    <div>
+      <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        class="form-control"
+        placeholder="cadet@example.com"
+        data-error="cadet-email-error"
+        required
+      >
+      <div id="cadet-email-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter a valid email address.
+      </div>
+    </div>
+
+    <div>
+      <label for="batch" class="form-label">Batch <span aria-hidden="true">*</span></label>
+      <span id="batch-hint" class="form-hint">Enter starting year and final year (e.g., 2022-2025).</span>
+      <input
+        id="batch"
+        name="batch"
+        type="text"
+        class="form-control"
+        aria-describedby="batch-hint"
+        placeholder="2022-2025"
+        data-error="cadet-batch-error"
+        required
+      >
+      <div id="cadet-batch-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter the batch years.
+      </div>
+    </div>
+
+    <div>
+      <label for="achievement" class="form-label">Achievement (Optional)</label>
+      <input
+        id="achievement"
+        name="achievement"
+        type="text"
+        class="form-control"
+        placeholder="e.g., RDC Parade, Best Cadet Award"
+      >
+    </div>
+
+    <div>
+      <label for="img" class="form-label">Cadet Photo <span aria-hidden="true">*</span></label>
+      <input
+        id="img"
+        name="img"
+        type="file"
+        accept="image/*"
+        class="form-control"
+        data-error="cadet-img-error"
+        required
+      >
+      <div id="cadet-img-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please upload a portrait image.
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="/cadetListing" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn ncc-btn-navy px-4">
+        <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add Cadet
+      </button>
+    </div>
+  </form>
+</section>

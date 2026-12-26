@@ -1,52 +1,152 @@
-<h1 id="h1Doc">Gallery of Vibes</h1>
-  <h3 id="h3Doc">
-A vibrant collection of memories, emotions, and experiences — captured in frames that speak louder than words.
-  </h3>
-  <hr>
+<section class="page-banner" aria-labelledby="galleryPageHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-camera-retro" aria-hidden="true"></i>Unit Memories
+      </span>
+      <h1 id="galleryPageHeading">Gallery of Vibes</h1>
+      <p>
+        A vibrant collection of memories, discipline, parades, and camaraderie — captured in frames that speak louder than words.
+      </p>
+    </div>
+    <% if (currUser) { %>
+      <a href="/gallery/upload" class="btn ncc-btn-gold">
+        <i class="fa-solid fa-cloud-arrow-up me-2" aria-hidden="true"></i>Upload Photo
+      </a>
+    <% } %>
+  </div>
+</section>
 
-<h2>Select Category to View:</h2>
-<select id="galleryCategoryFilter">
-    <option value="All">All</option>
-    <option value="Uniform Photos">Uniform Photos</option>
-    <option value="Drill Photos">Drill Photos</option>
-    <option value="Award Ceremony Photos">Award Ceremony Photos</option>
-    <option value="Cadet Vibes">Cadet Vibes</option>
-</select>
-
-<div id="gallery" class="row">
-    <% images.forEach(image => { %>
-        <div class="col-md-3 col-sm-6 mb-4" data-category="<%= image.category %>">
-            <div class="image-item">
-                <img src="<%= image.imageUrl %>" alt="Gallery Image">
-                <p>Category: <%= image.category %></p>
-                
-                <a href="<%= image.imageUrl %>" class="btn btn-success btn-sm" target="_blank">
-                    Show
-                </a>
-                
-
-                <% if (locals.currUser) { %>
-                    <form action="/gallery/<%= image._id %>?_method=DELETE" method="POST">
-                        <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                    </form>
-                <% } %>
-            </div>
-        </div>
-    <% }) %>
+<div class="ncc-surface-card p-3 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="fw-semibold d-block mb-2">Filter by Category</span>
+      <div class="gallery-pill-group" role="group" aria-label="Gallery category filter">
+        <button type="button" class="gallery-pill" data-category-btn="All" aria-pressed="true">All</button>
+        <button type="button" class="gallery-pill" data-category-btn="Uniform Photos" aria-pressed="false">Uniform Photos</button>
+        <button type="button" class="gallery-pill" data-category-btn="Drill Photos" aria-pressed="false">Drill Photos</button>
+        <button type="button" class="gallery-pill" data-category-btn="Award Ceremony Photos" aria-pressed="false">Award Ceremony Photos</button>
+        <button type="button" class="gallery-pill" data-category-btn="Cadet Vibes" aria-pressed="false">Cadet Vibes</button>
+      </div>
+    </div>
+    <p id="galleryResultCount" class="mb-0 fw-semibold text-secondary">
+      <%= images.length %> <%= images.length === 1 ? 'photo' : 'photos' %>
+    </p>
+  </div>
 </div>
 
+<% if (images.length === 0) { %>
+  <div class="ncc-surface-card p-5 text-center">
+    <i class="fa-regular fa-images fa-2x text-secondary mb-3" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">No Photos Uploaded Yet</h2>
+    <p class="text-secondary mb-0">Photos uploaded by admins will appear here.</p>
+  </div>
+<% } else { %>
+  <div id="gallery" class="gallery-grid">
+    <% images.forEach((image, idx) => { %>
+      <article class="ncc-surface-card gallery-card" data-category="<%= image.category %>">
+        <img
+          src="<%= image.imageUrl %>"
+          alt="<%= image.category %> — NCC gallery photo <%= idx + 1 %>"
+          class="gallery-thumb"
+          loading="lazy"
+        >
+        <div class="p-3 d-flex flex-column flex-grow-1 gap-2">
+          <div>
+            <span class="badge badge-batch rounded-pill px-2 py-1"><%= image.category %></span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-auto pt-1">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm gallery-preview-btn"
+              data-img-src="<%= image.imageUrl %>"
+              data-img-category="<%= image.category %>"
+            >
+              <i class="fa-solid fa-expand me-1" aria-hidden="true"></i>Preview
+            </button>
+
+            <a href="<%= image.imageUrl %>" class="btn ncc-btn-navy btn-sm" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>Open
+            </a>
+
+            <% if (locals.currUser) { %>
+              <form
+                action="/gallery/<%= image._id %>?_method=DELETE"
+                method="POST"
+                data-confirm="Delete this photo from the gallery?"
+                data-confirm-label="Delete"
+              >
+                <button class="btn btn-outline-danger btn-sm" type="submit">
+                  <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete
+                </button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+
+  <div id="galleryEmptyFilter" class="ncc-surface-card p-5 text-center mt-3" hidden>
+    <p class="text-secondary mb-0">No photos in this category yet.</p>
+  </div>
+<% } %>
+
+<dialog id="galleryLightbox" class="ncc-lightbox" aria-labelledby="lightboxTitle">
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom border-secondary">
+    <h2 id="lightboxTitle" class="h6 mb-0">Photo Preview</h2>
+    <button type="button" class="btn btn-outline-light btn-sm" id="lightboxClose">Close</button>
+  </div>
+  <div class="p-3 bg-dark">
+    <img id="lightboxImg" src="" alt="">
+  </div>
+</dialog>
+
 <script>
-    document.getElementById("galleryCategoryFilter").addEventListener("change", function () {
-        let selectedCategory = this.value;
-        let images = document.querySelectorAll("#gallery .col-md-3");
-    
-        images.forEach(image => {
-            if (selectedCategory === "All" || image.getAttribute("data-category") === selectedCategory) {
-                image.style.display = "block";
-            } else {
-                image.style.display = "none";
-            }
+  (() => {
+    const buttons = [...document.querySelectorAll("[data-category-btn]")];
+    const items = [...document.querySelectorAll("#gallery .gallery-card")];
+    const countEl = document.getElementById("galleryResultCount");
+    const emptyEl = document.getElementById("galleryEmptyFilter");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.getAttribute("data-category-btn");
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+
+        let visible = 0;
+        items.forEach((item) => {
+          const show = selected === "All" || item.getAttribute("data-category") === selected;
+          item.hidden = !show;
+          if (show) visible += 1;
         });
+
+        if (countEl) countEl.textContent = `${visible} ${visible === 1 ? "photo" : "photos"}`;
+        if (emptyEl) emptyEl.hidden = visible > 0;
+        if (window.nccAnnounce) {
+          window.nccAnnounce(`Showing ${visible} ${visible === 1 ? "photo" : "photos"} in ${selected}`);
+        }
+      });
     });
-    </script>
-    
+
+    const lightbox = document.getElementById("galleryLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest(".gallery-preview-btn");
+      if (!trigger || !lightbox) return;
+      lightboxImg.src = trigger.dataset.imgSrc;
+      lightboxImg.alt = `${trigger.dataset.imgCategory} full preview`;
+      lightboxTitle.textContent = trigger.dataset.imgCategory;
+      lightbox.showModal();
+    });
+
+    lightboxClose?.addEventListener("click", () => lightbox.close());
+    lightbox?.addEventListener("click", (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+  })();
+</script>

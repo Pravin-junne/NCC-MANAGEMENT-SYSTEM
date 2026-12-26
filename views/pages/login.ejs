@@ -1,35 +1,73 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Admin Login</title>
-</head>
-<body>
-  <div class="row mt-3">
-    <h1 class="col-6 offset-3">
-      Login
-    </h1>
-    <div class="col-6 offset-3">
-    <p><%= message %></p>
-      <form action="/login" method="post" class="needs-validation" novalidate>
-          <div class="mb-3">
-              <lable for="email" class="form-label">
-                  Email
-              </lable>
-              <input name="email" id="email" type="email" class="form-control" required>
-              <div class="valid-feedback">Looks good!</div>
-          </div>
-
-        
-          <div class="mb-3">
-              <lable for="password" class="form-label">
-                  Password
-              </lable>
-              <input name="password" id="password" type="password" class="form-control" required>
-              <div class="valid-feedback">Looks good!</div>
-          </div>
-          <button class="btn btn-success mb-3">Login</button>
-      </form>
+<section class="ncc-surface-card ncc-form-card ncc-form-card-sm mt-3" aria-labelledby="loginHeading">
+  <div class="text-center mb-4">
+    <span class="page-banner-eyebrow text-primary">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Admin Access
+    </span>
+    <h1 id="loginHeading" class="h3 fw-bold mb-1">Admin Login</h1>
+    <p class="text-secondary small mb-0">Sign in to manage cadets, study materials, reports, and gallery photos.</p>
   </div>
-</div>
-</body>
-</html>
+
+  <% if (typeof message !== "undefined" && message && message.length > 0) { %>
+    <div class="alert alert-warning" role="alert">
+      <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i><%= message %>
+    </div>
+  <% } %>
+
+  <form action="/login" method="post" class="ncc-validated" novalidate>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email <span aria-hidden="true">*</span></label>
+      <input
+        name="email"
+        id="email"
+        type="email"
+        class="form-control"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="next"
+        data-error="login-email-error"
+        required
+      >
+      <div id="login-email-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Enter a valid email address.
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="password" class="form-label">Password <span aria-hidden="true">*</span></label>
+      <div class="input-group">
+        <input
+          name="password"
+          id="password"
+          type="password"
+          class="form-control"
+          autocomplete="current-password"
+          enterkeyhint="done"
+          data-error="login-password-error"
+          required
+        >
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          data-toggle-password="password"
+          aria-pressed="false"
+          aria-label="Show password"
+        >
+          <i class="fa-regular fa-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="login-password-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter your password.
+      </div>
+    </div>
+
+    <button type="submit" class="btn ncc-btn-navy w-100 py-2">
+      <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Login
+    </button>
+  </form>
+
+  <p class="text-center text-secondary small mt-4 mb-0">
+    Need an admin account? <a href="/signup">Sign up with Access Key</a>
+  </p>
+</section>

@@ -1,33 +1,52 @@
-<div id="uploadDoc">
- <legend>
-    <h2>Upload Study Document</h2>
-<form action="/studyDocs/upload" method="POST" enctype="multipart/form-data">
-    
-    <div class="mb-3">
-        <label for="title" class="form-label">Document Title:</label>
-        <input 
-        type="text" 
-        id="title" 
-        name="title" 
-        class="form-control" 
-        placeholder="Enter the title for document" 
-        required>
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="uploadDocHeading">
+  <div class="mb-4">
+    <a href="/studyDocs/documents" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>View All Study Documents
+    </a>
+    <h1 id="uploadDocHeading" class="h3 fw-bold mb-1">Upload Study Document</h1>
+    <p class="text-secondary small mb-0">Add notes or reference manuals to the NCC e-Library.</p>
+  </div>
+
+  <form action="/studyDocs/upload" method="POST" enctype="multipart/form-data" class="ncc-validated vstack gap-3" novalidate>
+    <div>
+      <label for="title" class="form-label">Document Title <span aria-hidden="true">*</span></label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        class="form-control"
+        placeholder="e.g., Naval Seamanship Handbook"
+        data-error="doc-title-error"
+        required
+      >
+      <div id="doc-title-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please enter a document title.
+      </div>
     </div>
 
-    <br>
-    <div class="mb-3">
-        <label for="file" class="form-label">Select File:</label>
-        <input 
-        type="file" 
-        id="file" 
-        name="file" 
-        accept=".pdf,.docx,.txt" 
-        class="form-control" 
-        required>
+    <div>
+      <label for="file" class="form-label">Select File <span aria-hidden="true">*</span></label>
+      <span id="doc-file-hint" class="form-hint">Supported formats: PDF, DOCX, TXT (PDF recommended for inline preview).</span>
+      <input
+        type="file"
+        id="file"
+        name="file"
+        accept=".pdf,.docx,.txt"
+        class="form-control"
+        aria-describedby="doc-file-hint"
+        data-error="doc-file-error"
+        required
+      >
+      <div id="doc-file-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please select a file to upload.
+      </div>
     </div>
-    <br>
-    <button class="btn btn-success mb-3" type="submit">Upload</button>
-</form>
-<a href="/studyDocs/documents">View All Documents</a>
-</legend>
-</div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="/studyDocs/documents" class="btn btn-outline-secondary">Cancel</a>
+      <button class="btn ncc-btn-navy px-4" type="submit">
+        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Document
+      </button>
+    </div>
+  </form>
+</section>

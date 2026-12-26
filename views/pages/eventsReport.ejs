@@ -1,56 +1,84 @@
-
-<div id="mainDiv">
-    <h1 id="h1Doc">Event Reports</h1>
-    <h3 id="h3Doc">
-       <u>Welcome to the Event Reports section!</u><br>
-       <p> Here, cadets can read and download detailed reports on various events and programs organized by Div-X of NCC. Stay updated with key highlights, achievements, and insights from past events, ensuring you never miss any important moments.</p>
-    </h3>
-    <hr>
-    <ul>
-        <% eventReport.forEach((doc, index) => { %>
-          <h1>
-            <li class="list-group-item list-group-item-success"><span><%= index + 1 %>.</span> <%= doc.title %></li>
-          </h1> 
-          <button class="btn btn-info" onclick="togglePDF('<%=index%>')">Read Document</button>
-    
-          <a  href="<%= doc.fileUrl %>" download>
-            <button class="btn btn-dark">
-                Download
-            </button>
-          </a>
-          
-          <% if (currUser) { %>
-              <form action="/event/eventReport/<%= doc._id %>?_method=DELETE" method="POST" style="display:inline;">
-                  <button type="submit" class="btn btn-danger">Delete</button>
-              </form>
-          <% } %>
-    
-          <div id="pdfContainer-<%=index%>" style="display: none; margin-top: 10px;">
-            <iframe id="pdfViewer" src="<%= doc.fileUrl %>" width="100%" height="800px"></iframe>
-          </div>
-          
-    
-          <hr>
-        <% }) %>
-    </ul>
+<section class="page-banner" aria-labelledby="eventsPageHeading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="page-banner-eyebrow">
+        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Unit Archives
+      </span>
+      <h1 id="eventsPageHeading">Event Reports</h1>
+      <p>
+        Read and download detailed reports on camps, parades, social initiatives, and programs organized by Div-X of NCC.
+      </p>
     </div>
-    
-    <script>
-        function togglePDF(index) {
-            var pdfContainer = document.getElementById("pdfContainer-"+index);
-            pdfContainer.style.display = pdfContainer.style.display === "none" ? "block" : "none";
-        }
-    </script>
-            
-                
-                
-                   
-                
-          
-             
-        
-        
-        
-            
-                
-    
+    <% if (currUser) { %>
+      <a href="/event/upload" class="btn ncc-btn-gold">
+        <i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Upload Report
+      </a>
+    <% } %>
+  </div>
+</section>
+
+<% if (eventReport.length === 0) { %>
+  <div class="ncc-surface-card p-5 text-center">
+    <i class="fa-solid fa-file-circle-xmark fa-2x text-secondary mb-3" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">No Event Reports Yet</h2>
+    <p class="text-secondary mb-0">Official event reports uploaded by admins will appear here.</p>
+  </div>
+<% } else { %>
+  <ul class="doc-list">
+    <% eventReport.forEach((doc, index) => { %>
+      <li class="ncc-surface-card doc-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <span class="doc-index-badge"><%= index + 1 %></span>
+            <div>
+              <h2 class="h5 fw-bold mb-1"><%= doc.title %></h2>
+              <% if (doc.uploadedAt) { %>
+                <p class="text-secondary small mb-0">
+                  Published <%= new Date(doc.uploadedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                </p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              data-toggle-preview="eventPdfContainer-<%= index %>"
+              aria-expanded="false"
+              aria-controls="eventPdfContainer-<%= index %>"
+            >
+              <i class="fa-solid fa-book-open me-1" aria-hidden="true"></i>Read Document
+            </button>
+
+            <a href="<%= doc.fileUrl %>" class="btn ncc-btn-navy btn-sm" download target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Download
+            </a>
+
+            <% if (currUser) { %>
+              <form
+                action="/event/eventReport/<%= doc._id %>?_method=DELETE"
+                method="POST"
+                data-confirm="Delete event report &quot;<%= doc.title %>&quot;?"
+                data-confirm-label="Delete"
+              >
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Delete
+                </button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+
+        <div id="eventPdfContainer-<%= index %>" class="mt-3" hidden>
+          <iframe
+            class="doc-preview-frame"
+            src="<%= doc.fileUrl %>"
+            title="<%= doc.title %> report preview"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>

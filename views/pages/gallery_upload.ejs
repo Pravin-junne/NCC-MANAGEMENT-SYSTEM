@@ -1,47 +1,44 @@
-<div id="uploadImg">
-<h2>Upload Photos</h2>
-<form action="/gallery/upload" method="POST" enctype="multipart/form-data">
-    <!-- Hidden Input to Store Category -->
-    <input type="hidden" id="selectedCategory" name="category" required>
-    <h3>
-        <label for="categorySelect">Select Category:</label>
-    </h3>
-    <select id="categorySelect" class="form-select form-select-lg mb-3" aria-label=".form-select-lg example" required>
+<section class="ncc-surface-card ncc-form-card" aria-labelledby="uploadGalleryHeading">
+  <div class="mb-4">
+    <a href="/gallery" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Gallery
+    </a>
+    <h1 id="uploadGalleryHeading" class="h3 fw-bold mb-1">Upload Gallery Photo</h1>
+    <p class="text-secondary small mb-0">Add a photo to the unit gallery under its matching category.</p>
+  </div>
+
+  <form action="/gallery/upload" method="POST" enctype="multipart/form-data" class="ncc-validated vstack gap-3" novalidate>
+    <div>
+      <label for="categorySelect" class="form-label">Select Category <span aria-hidden="true">*</span></label>
+      <select id="categorySelect" name="category" class="form-select" required>
         <option value="Uniform Photos">Uniform Photos</option>
         <option value="Drill Photos">Drill Photos</option>
         <option value="Award Ceremony Photos">Award Ceremony Photos</option>
         <option value="Cadet Vibes">Cadet Vibes</option>
-    </select>
+      </select>
+    </div>
 
     <div>
-        <h3>
-            <label 
-                for="formFileLg" 
-                class="form-label">
-                Select Image:
-            </label>
-        </h3>
-        <input 
-        class="form-control form-control-lg" 
-        id="formFileLg" 
-        type="file" 
-        name="image" 
-        accept="image/*" 
-        required>
-        
+      <label for="formFileLg" class="form-label">Select Image <span aria-hidden="true">*</span></label>
+      <input
+        class="form-control"
+        id="formFileLg"
+        type="file"
+        name="image"
+        accept="image/*"
+        data-error="gallery-file-error"
+        required
+      >
+      <div id="gallery-file-error" class="field-error">
+        <span role="img" aria-label="Error">⚠</span> Please choose an image file to upload.
+      </div>
     </div>
-    <button class="btn btn-success" type="submit">Upload Image</button>
-</form>
-</div>
-<script>
-    // Set selected category to the hidden input
-    document.getElementById("categorySelect").addEventListener("change", function() {
-        document.getElementById("selectedCategory").value = this.value;
-    });
 
-    // Set default category on page load
-    document.addEventListener("DOMContentLoaded", function() {
-        document.getElementById("selectedCategory").value = document.getElementById("categorySelect").value;
-    });
-</script>
-
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <a href="/gallery" class="btn btn-outline-secondary">Cancel</a>
+      <button class="btn ncc-btn-navy px-4" type="submit">
+        <i class="fa-solid fa-cloud-arrow-up me-2" aria-hidden="true"></i>Upload Image
+      </button>
+    </div>
+  </form>
+</section>

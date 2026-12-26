@@ -1,60 +1,66 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  
-    <div class="container-fluid mb-2">
-      <a class="navbar-brand" href="#">DIV-X</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+<%
+  const activePath = typeof currentPath === "string" ? currentPath : "/";
+%>
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-lg navbar-dark ncc-navbar" aria-label="Primary">
+    <div class="container">
+      <a class="navbar-brand ncc-brand" href="/">
+        <span class="ncc-brand-emblem" aria-hidden="true">
+          <i class="fa-solid fa-anchor"></i>
+        </span>
+        <span class="ncc-brand-text">
+          <strong>DIV-X</strong>
+          <small>3 MAH Naval Unit NCC</small>
+        </span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarPrimary"
+        aria-controls="navbarPrimary"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
+      <div class="collapse navbar-collapse" id="navbarPrimary">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ncc-nav-list">
           <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="/">Home</a>
+            <a class="nav-link <%= activePath === '/' ? 'active' : '' %>" <%- activePath === '/' ? 'aria-current="page"' : '' %> href="/">Home</a>
           </li>
-          
           <li class="nav-item">
-            <a class="nav-link" href="/cadetListing">Cadet Listing</a>
+            <a class="nav-link <%= activePath === '/cadetListing' ? 'active' : '' %>" <%- activePath === '/cadetListing' ? 'aria-current="page"' : '' %> href="/cadetListing">Cadet Listing</a>
           </li>
-
           <li class="nav-item">
-            <a class="nav-link" href="/event/eventReport">Events Report</a>
+            <a class="nav-link <%= activePath.startsWith('/event') ? 'active' : '' %>" <%- activePath.startsWith('/event') ? 'aria-current="page"' : '' %> href="/event/eventReport">Events Report</a>
           </li>
-
           <li class="nav-item">
-            <a class="nav-link" href="/gallery">Gallery</a>
+            <a class="nav-link <%= activePath.startsWith('/gallery') ? 'active' : '' %>" <%- activePath.startsWith('/gallery') ? 'aria-current="page"' : '' %> href="/gallery">Gallery</a>
           </li>
-
-         
-          
           <li class="nav-item">
-            <a class="nav-link" href="/studyDocs/documents">Study Material</a>
+            <a class="nav-link <%= activePath.startsWith('/studyDocs') ? 'active' : '' %>" <%- activePath.startsWith('/studyDocs') ? 'aria-current="page"' : '' %> href="/studyDocs/documents">Study Material</a>
           </li>
-
-          
-          <%if(!currUser){%>
-            <li class="nav-item">
-              <a class="nav-link" href="/signup">Signup</a>
-            </li>
-            
-            <li class="nav-item ">
-              <button class="btn btn-outline-danger">
-                <a class="nav-link" href="/login">Admin Login</a>
-              </li>
-              <%}%>
-            </button>
-
-            
-            <%if(currUser){%>
-              <li class="nav-item">
-                <a class="nav-link" href="/logout">Log out</a>
-              </li>
-              <button class="btn btn-outline-success"
-              <li class="nav-item">
-                <a class="nav-link" href="/admin">ADMIN</a>
-              </li>
-          <%}%>
         </ul>
-       
+
+        <div class="ncc-nav-actions d-flex align-items-center gap-2 flex-wrap">
+          <% if (!currUser) { %>
+            <a class="btn btn-outline-light btn-sm ncc-nav-btn" href="/signup">Signup</a>
+            <a class="btn ncc-btn-gold btn-sm ncc-nav-btn" href="/login">
+              <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Admin Login
+            </a>
+          <% } else { %>
+            <a class="btn ncc-btn-gold btn-sm ncc-nav-btn <%= activePath.startsWith('/admin') ? 'active' : '' %>" <%- activePath.startsWith('/admin') ? 'aria-current="page"' : '' %> href="/admin">
+              <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Admin Dashboard
+            </a>
+            <a class="btn btn-outline-light btn-sm ncc-nav-btn" href="/logout">
+              <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Log out
+            </a>
+          <% } %>
+        </div>
       </div>
     </div>
   </nav>
+</header>

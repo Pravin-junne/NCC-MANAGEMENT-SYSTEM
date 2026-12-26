@@ -1,64 +1,65 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Admin Dashboard</title>
-</head>
-<body>
-  <h1>1]Cadet Management</h1>
-  <div class="btn-group" role="group" aria-label="Basic mixed styles example">
-    <button type="button" onclick="window.location.href='/cadetListing'" class="btn btn-danger">
-      Delete Cadet
-    </button>
-    <!--
-    <button type="button" class="btn btn-warning">Modify</button>
-    -->
-    <a href="admin/add-cadet" class="btn btn-success">
-      Add Cadet
-    </a>
-  </div>
-  <hr>
+<section class="page-banner" aria-labelledby="adminDashboardHeading">
+  <span class="page-banner-eyebrow">
+    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Administration
+  </span>
+  <h1 id="adminDashboardHeading">Admin Dashboard</h1>
+  <p>Manage cadet alumni profiles, study materials, official event reports, and gallery photos from one control center.</p>
+</section>
 
-  <h1>2]Study Notes Management</h1>
-  <div class="btn-group" role="group" aria-label="Basic mixed styles example">
-    <button type="button" onclick="window.location.href='/studyDocs/documents'" class="btn btn-danger">
-      Delete Notes
-    </button>
-    
-    <!--
-    <button type="button" class="btn btn-warning">Modify</button>
-    -->
-    
-    <a href="/studyDocs/upload" class="btn btn-success">Add Notes</a>
+<div class="quick-grid">
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="cadetMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-users-gear"></i></div>
+    <h2 id="cadetMgmtHeading" class="h5 fw-bold mb-2">Cadet Management</h2>
+    <p class="text-secondary small mb-4">Add new cadet alumni profiles or remove existing entries from the directory.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="/admin/add-cadet" class="btn ncc-btn-navy btn-sm">
+        <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Add Cadet
+      </a>
+      <a href="/cadetListing" class="btn btn-outline-danger btn-sm">
+        <i class="fa-solid fa-list me-1" aria-hidden="true"></i>Manage / Delete
+      </a>
+    </div>
+  </section>
 
-  </div>
-  <hr>
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="notesMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-book-medical"></i></div>
+    <h2 id="notesMgmtHeading" class="h5 fw-bold mb-2">Study Notes Management</h2>
+    <p class="text-secondary small mb-4">Upload new e-library documents or delete outdated study material.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="/studyDocs/upload" class="btn ncc-btn-navy btn-sm">
+        <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Add Notes
+      </a>
+      <a href="/studyDocs/documents" class="btn btn-outline-danger btn-sm">
+        <i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>Manage / Delete
+      </a>
+    </div>
+  </section>
 
-  <h1>3]Event Report Management</h1>
-  <div class="btn-group" role="group" aria-label="Basic mixed styles example">
-    <button type="button" onclick="window.location.href='event/eventReport'" class="btn btn-danger">
-      Delete Report
-    </button>
-    <!--
-    <button type="button" class="btn btn-warning">Modify</button>
-    -->
-    <a href="event/upload" class="btn btn-success">
-      Add Report
-    </a>
-  </div>
-  <hr>
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="eventMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-file-circle-plus"></i></div>
+    <h2 id="eventMgmtHeading" class="h5 fw-bold mb-2">Event Report Management</h2>
+    <p class="text-secondary small mb-4">Publish event reports or remove older unit activity reports.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="/event/upload" class="btn ncc-btn-navy btn-sm">
+        <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Add Report
+      </a>
+      <a href="/event/eventReport" class="btn btn-outline-danger btn-sm">
+        <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>Manage / Delete
+      </a>
+    </div>
+  </section>
 
-  <h1>4]Gallery Photos Management</h1>
-  <div class="btn-group" role="group" aria-label="Basic mixed styles example">
-    <button type="button" onclick="window.location.href='/gallery'" class="btn btn-danger">
-      Delete Photos
-    </button>
-    <!--
-    <button type="button" class="btn btn-warning">Modify</button>
-    -->
-    <a href="gallery/upload" class="btn btn-success">
-      Add Photos
-    </a>
-  </div>
-  <hr>
-</body>
-</html>
+  <section class="ncc-surface-card p-4 d-flex flex-column" aria-labelledby="galleryMgmtHeading">
+    <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
+    <h2 id="galleryMgmtHeading" class="h5 fw-bold mb-2">Gallery Management</h2>
+    <p class="text-secondary small mb-4">Upload categorized photos or delete images from the gallery.</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a href="/gallery/upload" class="btn ncc-btn-navy btn-sm">
+        <i class="fa-solid fa-cloud-arrow-up me-1" aria-hidden="true"></i>Add Photos
+      </a>
+      <a href="/gallery" class="btn btn-outline-danger btn-sm">
+        <i class="fa-solid fa-photo-film me-1" aria-hidden="true"></i>Manage / Delete
+      </a>
+    </div>
+  </section>
+</div>

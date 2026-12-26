@@ -1,161 +1,176 @@
-<body>
-    <header class="hero bg-dark text-white text-center py-5 mt-3">
-        <div class="container">
-            <h3 class="display-4" style="color:#FF1493;">
-                <b>
-                    BHARATIYA JAIN SANGHATANA'S ARTS, SCIENCE AND COMMERCE COLLEGE, WAGHOLI, PUNE
+<% if (typeof message !== "undefined" && message && message.length > 0) { %>
+  <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4" role="status">
+    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>
+    <span><%= message %></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
 
-                </b>
-            </h3>
-            <hr>
-            <h2 style="color: red;">3 MAH NAVAL UNIT NCC PUNE DIV-X</h2>
-            <hr>
-            <h3 style="color: tomato;">
-                Welcome To NCC Management System
-            </h3>
-            <p class="lead">Empowering cadets with seamless management and resources.</p>
-            <a href="/cadetListing" class="btn btn-primary btn-lg mt-3">View Cadet Listings</a>
-            <p>Total Visitors: <%= visitorCount %></p>
-
-        </div>
-    </header>
-    <hr>
-    <!--img slider-->
-    <div class="container-fluid p-0">
-        <div id="carouselExampleDark" class="carousel carousel-dark slide mt-5" data-bs-ride="carousel"
-            data-bs-interval="3000">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="0" class="active"
-                    aria-current="true" aria-label="Slide 1">
-                </button>
-                <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="1"
-                    aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="2"
-                    aria-label="Slide 3"></button>
-            </div>
-            <div class="carousel-inner ">
-                <div class="carousel-item active" data-bs-interval="3000">
-                    <img src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569728/Snapchat-2112437267_pc7dgk.jpg"
-                        class="d-block w-100" alt="Grp_img">
-
-                    <div class="carousel-caption d-none d-md-block">
-                        <h5>
-                            First Proud Batch of Div-X Cadets
-                        </h5>
-                        <p>
-                            Honoring the dedication, discipline, and achievements of our very first Div-X cadets who completed their NCC journey with pride and excellence.
-                        </p>
-                    </div>
-
-                </div>
-                <div class="carousel-item" data-bs-interval="2000">
-                    <img src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569778/IMG_20240330_143838_qcwqrf.jpg"
-                        class="d-block w-100" alt="Grp_img">
-
-                    <div class="carousel-caption d-none d-md-block">
-                        <h5>
-                            First batch and second batch group photo with ANO sir
-                        </h5>
-                        <p>
-                            Memorable Movement
-                        </p>
-                    </div>
-
-                </div>
-
-                <div class="carousel-item">
-                    <img src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569792/IMG-20250216-WA0012_w9vtbp.jpg"
-                        class="d-block w-100" alt="Grp_img">
-                    <div class="carousel-caption d-none d-md-block">
-                        <h5>T
-                           C-CET Exam Memories — Together We Stand
-                        </h5>
-                        <p>
-                            Capturing the strength of unity before stepping into the next challenge. A proud moment of discipline, confidence, and togetherness at the C-CET Examination Center.
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleDark"
-                data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true">
-                </span>
-
-                <span class="visually-hidden">
-                    Previous
-                </span>
-
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleDark"
-                data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true">
-                </span>
-                <span class="visually-hidden">
-                    Next
-                </span>
-
-            </button>
-        </div>
+<section class="ncc-hero mb-4" aria-labelledby="heroHeading">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <p class="ncc-hero-college">
+        Bharatiya Jain Sanghatana's Arts, Science and Commerce College, Wagholi, Pune
+      </p>
+      <h1 id="heroHeading" class="ncc-hero-title">
+        3 MAH Naval Unit NCC Pune — DIV-X
+      </h1>
+      <p class="ncc-hero-subtitle mb-4">
+        Empowering cadets and connecting our proud alumni network with training resources, event reports, and unit memories.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/cadetListing" class="btn ncc-btn-gold btn-lg px-4">
+          <i class="fa-solid fa-users me-2" aria-hidden="true"></i>View Cadet Listings
+        </a>
+        <a href="/studyDocs/documents" class="btn btn-outline-light btn-lg px-4">
+          <i class="fa-solid fa-book-open me-2" aria-hidden="true"></i>Study Material
+        </a>
+      </div>
     </div>
-    <hr>
-
-    <!--about ano sir-->
-    <p>
-        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWidthExample"
-            aria-expanded="false" aria-controls="collapseWidthExample">
-            About Our ANO – Sub Lt. Dr. Shivaji M. Sonawane
-        </button>
-    </p>
-    <div style="min-height: 500px;">
-        <div class="collapse collapse-horizontal" id="collapseWidthExample">
-            <div class="card card-body fs-5" style="width: 100%;">
-                
-                    <img 
-                    src="https://res.cloudinary.com/djyljiabf/image/upload/v1749580458/ANO_a4ouwt.jpg"
-                    alt="Ano_img"
-                    id="About_ano">
-                    <p>
-                        <b style="color:purple;">Sub Lieutenant Dr. Shivaji M. Sonawane</b> serves as the <u>Associate NCC Officer (ANO)</u> of our unit with
-                    outstanding dedication, discipline, and a passion for nurturing young leaders. With a perfect blend
-                    of military training and academic excellence, he has become the backbone of our NCC unit.
-                    </p>
-                <p>
-                    <b style="color:purple;">Dr. Shivaji M. Sonawane</b> not only leads with commitment but also ensures <u>personal attention</u> to every cadet,
-                    offering valuable guidance and motivation throughout their journey. His <i>mentorship</i> has helped many
-                    cadets unlock their true potential and pursue careers in the <b>Indian Armed Forces</b> and other
-                    prestigious fields.
-                </p>
-                <p>
-                    He played a key role in initiating <b style="color: red;">“Div-X”,</b> an innovative platform to connect and celebrate our NCC
-                    alumni. This initiative has helped bridge the gap between former and current cadets, creating a
-                    strong, supportive network of leaders.   
-                </p>
-                    <h3 style="color: darkmagenta;">
-                        Under his visionary leadership, our unit has:
-                    </h3>
-                    <ul style="color:rgb(119, 29, 29)">
-                        <b>
-                        <li>
-                            Excelled in NCC activities, drills, and national-level camps
-                        </li>
-                        <li>
-                            Witnessed multiple cadets being selected in the Army, Navy, and Air Force
-                        </li>
-                        <li>
-                            Developed a strong culture of discipline, patriotism, and unity
-                        </li>
-                        </b>
-                    </ul>
-                    <p>
-                        <b style="color:purple;">Sub Lt. Dr. Shivaji M. Sonawane</b> is not just an officer—he is a mentor, motivator, and role model
-                        whose influence leaves a lasting impact on every cadet he guides.
-                    </p> 
-                            <p style="text-align: right;"><i>-Pravin Junne</i></p>
-            </div>
-        </div>
+    <div class="col-lg-4 text-lg-end">
+      <div class="ncc-visitor-pill">
+        <i class="fa-solid fa-eye text-warning" aria-hidden="true"></i>
+        <span>Total Visitors: <strong><%= visitorCount %></strong></span>
+      </div>
     </div>
-    <hr>
+  </div>
+</section>
 
-</body>
+<section class="mb-5" aria-labelledby="quickAccessHeading">
+  <h2 id="quickAccessHeading" class="h4 fw-bold mb-3">Explore DIV-X Portal</h2>
+  <div class="quick-grid">
+    <a href="/cadetListing" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-user-graduate"></i></div>
+      <h3 class="h5 fw-bold mb-1">Cadet Alumni</h3>
+      <p class="text-secondary small mb-0">Browse ex-cadets, batches, contact info, and achievements.</p>
+    </a>
+    <a href="/studyDocs/documents" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-book"></i></div>
+      <h3 class="h5 fw-bold mb-1">NCC e-Library</h3>
+      <p class="text-secondary small mb-0">Read online or download training notes and study guides.</p>
+    </a>
+    <a href="/event/eventReport" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
+      <h3 class="h5 fw-bold mb-1">Event Reports</h3>
+      <p class="text-secondary small mb-0">Review official reports and milestones from unit activities.</p>
+    </a>
+    <a href="/gallery" class="ncc-surface-card quick-card">
+      <div class="quick-card-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
+      <h3 class="h5 fw-bold mb-1">Gallery of Vibes</h3>
+      <p class="text-secondary small mb-0">Explore uniform, drill, award ceremony, and cadet moments.</p>
+    </a>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="highlightsHeading">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 id="highlightsHeading" class="h4 fw-bold mb-0">Unit Highlights</h2>
+    <a href="/gallery" class="btn btn-sm btn-outline-primary">View Full Gallery</a>
+  </div>
+
+  <div id="unitHighlightsCarousel" class="carousel slide ncc-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#unitHighlightsCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+      <button type="button" data-bs-target="#unitHighlightsCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+      <button type="button" data-bs-target="#unitHighlightsCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
+
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img
+          src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569728/Snapchat-2112437267_pc7dgk.jpg"
+          class="ncc-carousel-img"
+          alt="First proud batch of Div-X NCC cadets in uniform"
+          fetchpriority="high"
+        >
+        <div class="carousel-caption d-none d-md-block">
+          <h3 class="h5">First Proud Batch of Div-X Cadets</h3>
+          <p>Honoring the dedication, discipline, and achievements of our very first Div-X cadets who completed their NCC journey with pride and excellence.</p>
+        </div>
+      </div>
+
+      <div class="carousel-item">
+        <img
+          src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569778/IMG_20240330_143838_qcwqrf.jpg"
+          class="ncc-carousel-img"
+          alt="First batch and second batch cadets group photo with ANO sir"
+          fetchpriority="low"
+          loading="lazy"
+        >
+        <div class="carousel-caption d-none d-md-block">
+          <h3 class="h5">First &amp; Second Batch Group Photo with ANO Sir</h3>
+          <p>A memorable moment of mentorship, unity, and shared pride across batches.</p>
+        </div>
+      </div>
+
+      <div class="carousel-item">
+        <img
+          src="https://res.cloudinary.com/djyljiabf/image/upload/v1749569792/IMG-20250216-WA0012_w9vtbp.jpg"
+          class="ncc-carousel-img"
+          alt="Div-X cadets standing together at the C-CET Examination Center"
+          fetchpriority="low"
+          loading="lazy"
+        >
+        <div class="carousel-caption d-none d-md-block">
+          <h3 class="h5">C-CET Exam Memories — Together We Stand</h3>
+          <p>Capturing the strength of unity, discipline, and confidence at the C-CET Examination Center.</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#unitHighlightsCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Previous slide</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#unitHighlightsCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Next slide</span>
+    </button>
+  </div>
+</section>
+
+<section class="ncc-surface-card p-4 p-md-5" aria-labelledby="anoHeading">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-4 d-flex justify-content-center">
+      <img
+        src="https://res.cloudinary.com/djyljiabf/image/upload/v1749580458/ANO_a4ouwt.jpg"
+        alt="Sub Lieutenant Dr. Shivaji M. Sonawane, Associate NCC Officer"
+        class="ano-photo"
+        loading="lazy"
+      >
+    </div>
+
+    <div class="col-md-8">
+      <span class="badge badge-batch mb-2">Associate NCC Officer (ANO)</span>
+      <h2 id="anoHeading" class="h3 fw-bold mb-3">
+        Sub Lt. Dr. Shivaji M. Sonawane
+      </h2>
+      <p class="text-secondary mb-3">
+        Serving as the Associate NCC Officer of our unit with dedication and discipline, Dr. Shivaji M. Sonawane blends military training with academic mentorship—guiding cadets toward careers in the Indian Armed Forces and leadership across every field.
+      </p>
+      <p class="text-secondary mb-3">
+        He initiated <strong>“Div-X”</strong> to bridge former and current cadets into a supportive, lifelong alumni network.
+      </p>
+
+      <button
+        class="btn ncc-btn-navy mb-3"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#anoHighlights"
+        aria-expanded="true"
+        aria-controls="anoHighlights"
+      >
+        <i class="fa-solid fa-award me-2" aria-hidden="true"></i>Unit Milestones Under His Leadership
+      </button>
+
+      <div class="collapse show" id="anoHighlights">
+        <ul class="mb-2 ps-3">
+          <li class="mb-1">Excelled in NCC activities, drills, and national-level camps.</li>
+          <li class="mb-1">Mentored multiple cadets selected into the Army, Navy, and Air Force.</li>
+          <li class="mb-1">Built a strong culture of discipline, patriotism, and unity.</li>
+        </ul>
+        <p class="text-muted small mb-0 text-end"><em>— Pravin Junne</em></p>
+      </div>
+    </div>
+  </div>
+</section>
